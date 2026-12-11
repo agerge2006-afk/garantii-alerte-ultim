@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Garanții &amp; Alerte — Nu mai pierde nicio garanție sau termen limită</title>
-
+  <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
       darkMode: 'class',
@@ -330,4 +330,473 @@
     <div class="mx-auto flex max-w-6xl flex-col items-center justify-between gap-3 px-4 text-center text-xs sm:text-sm text-slate-400 sm:flex-row sm:px-6 sm:text-left">
       <div>
         <span class="font-bold text-white" data-i18n="footerBrand">Garanții &amp; Alerte</span> — <span data-i18n="footerText">Aplicație Android pentru evidența garanțiilor și termenelor limită.</span>
+      </div>
+      <div class="flex flex-wrap items-center justify-center gap-4 sm:gap-6">
+        <a href="#functii" class="hover:text-white transition" data-i18n="navFeatures">Funcții</a>
+        <a href="#preturi" class="hover:text-white transition" data-i18n="footerPricing">Prețuri</a>
+        <a href="#activare" class="hover:text-white transition" data-i18n="footerValidator">Validator</a>
+        <a href="#setari" class="hover:text-white transition" data-i18n="navSettings">Setări</a>
+      </div>
+    </div>
+  </footer>
 
+  <script>
+    (function () {
+      var APK_DOWNLOAD_URL = "https://github.com/agerge2006-afk/garantii-alerte-ultim/releases/latest/download/app-debug.apk";
+      var STRIPE_PAYMENT_LINK = "https://checkout.stripe.com/g/pay/cs_live_agtlfvKdCP8g5HVLoTpRBtigKUBwLG1yDyqBJgXUd2PXqERjCAgAZ0kxmp#fidnandhYHdWcXxpYCc%2FJ2FgY2RwaXEnKSdicyc%2FNiknZHVsTmB8Jz8ndW5aaWxzYFowNFBvYHFJVFxnMWRnYmE8VHZjRFEzPFVBX2lzS2NgZ2ZBMGZLTjBmPTxJVXddVHZyaUxfXX09UmFiYVdrT3JoSFMyRjJGVUtrRlJsbFNMV0tEXHxpdlByQTU1X2h3YkJgYWYnKSdjd2poVmB3c2B3Jz9xd3BgKSdnZGZuYndqcGthRmppancnPycmY2NjY2NjJyknaWR8anBxUXx1YCc%2FJ3Zsa2JpYFpscWBoJ3gl";
+      var LANG_STORAGE_KEY = "ultim_site_lang";
+      var PRO_REF_STORAGE_KEY = "ultim_pro_ref";
+      var PRO_CODE_STORAGE_KEY = "ultim_pro_activated_code";
+
+      var DICT = {
+        ro: {
+          pageTitle: "Garanții & Alerte — Nu mai pierde nicio garanție sau termen limită",
+          brand: "Garanții & Alerte",
+          navFeatures: "Funcții",
+          navPricing: "Gratuit vs. PRO",
+          navActivate: "Activare & Test",
+          navSettings: "Setări",
+          navWeb: "Web",
+          navGetPro: "la PRO",
+          heroBadge: "Android • Date locale • Fără cont",
+          heroTitle: "Nu mai pierde nicio garanție sau termen limită.",
+          heroSubtitle: "Ține evidența tuturor garanțiilor, bonurilor, facturilor și abonamentelor într-un singur loc pe telefonul tău Android. Primești alerte înainte să expire, rapid și fără bătăi de cap.",
+          downloadApkBtn: "Descarcă APK (Android)",
+          unlockProBtn: "Deblochează PRO — 19,99 RON",
+          stat1Title: "100% Local",
+          stat1Sub: "Control deplin pe telefon",
+          stat2Title: "19,99 RON",
+          stat2Sub: "Plată unică PRO",
+          stat3Sub: "Activare instantă",
+          mockupLabel: "Panou rapid",
+          mockupAppName: "Garanții & Alerte",
+          badgeFree: "GRATUIT",
+          badgePro: "PRO ACTIV",
+          mockItem1Title: 'Laptop Ultrabook 14"',
+          mockItem1Meta: "Garanție 24 luni • Expiră în 18 zile",
+          mockBadgeAlert: "Alertă",
+          mockItem2Title: "Espressor Automat",
+          mockItem2Meta: "Garanție 36 luni • Activă",
+          mockItem3Title: "Poliță / Revizie / Bon",
+          mockItem3Meta: "Memento automat înainte de termen",
+          mockBadgeTerm: "Termen",
+          mockupFooter: "Previzualizare mobilă • Cod testat:",
+          featKicker: "Funcționalități cheie",
+          featTitle: "Totul organizat, fără foi de hârtie rătăcite",
+          featSubtitle: "Creat pentru utilizare rapidă zi de zi, cu accent pe claritate, alerte la timp și simplitate.",
+          feat1Title: "Alerte înainte de expirare",
+          feat1Desc: "Afli din timp când se apropie finalul unei garanții sau al unui termen limită, ca să poți reacționa înainte să fie prea târziu.",
+          feat2Title: "Evidență clară a produselor",
+          feat2Desc: "Notezi data achiziției, durata garanției, magazinul și detaliile importante într-o listă curată și ușor de parcurs.",
+          feat3Title: "Activare PRO instantă",
+          feat3Desc: "Introduci codul de forma PRO-XXXX-XXXX direct în aplicație pentru a debloca funcțiile PRO.",
+          priceKicker: "Planuri transparente",
+          priceTitle: "Comparator Gratuit vs. PRO",
+          priceSubtitle: "Începi gratuit pe Android, iar când vrei capacitate extinsă treci la PRO cu o singură plată.",
+          freeTitle: "Gratuit",
+          freePrice: "0 RON",
+          freePeriod: "pentru început",
+          freeDesc: "Ideal pentru a testa aplicația și a-ți organiza primele garanții.",
+          freeB1: "Evidență de bază a garanțiilor și alertelor",
+          freeB2: "Interfață rapidă pe Android",
+          freeB3: "Fără abonament lunar recurent",
+          freeBtn: "Descarcă versiunea gratuită",
+          proBadge: "Plată unică",
+          proPrice: "19,99 RON",
+          proPeriod: "o singură dată",
+          proDesc: "Deblocare completă prin cod de licență PRO-XXXX-XXXX.",
+          proB1: "Tot ce include varianta Gratuită",
+          proB2: "Deblocare extinsă pentru garanții și alerte",
+          proB3: "Cod de activare PRO-XXXX-XXXX validat local",
+          proBtn: "Cumpără PRO — 19,99 RON",
+          valKicker: "Verificare & Generator Local",
+          valTitle: "Testează coduri PRO-XXXX-XXXX",
+          valDesc: "Validarea locală verifică formatul PRO-XXXX-XXXX și regula sumei ASCII a celor 8 caractere (sum % 7 === 0).",
+          valBtn: "Validează cod",
+          genBtn: "Generează cod test",
+          copyBtn: "Copiază",
+          copiedBtn: "Copiat",
+          langSavedText: "Limbă activă: RO • Salvată local",
+          footerBrand: "Garanții & Alerte",
+          footerText: "Aplicație Android pentru evidența garanțiilor și termenelor limită.",
+          footerPricing: "Prețuri",
+          footerValidator: "Validator",
+          errFormat: "Format invalid. Folosește modelul PRO-XXXX-XXXX (8 caractere alfanumerice).",
+          errSum: function (sum, rem) {
+            return "Suma ASCII este " + sum + ", iar " + sum + " % 7 = " + rem + " (trebuie să fie 0).";
+          },
+          okCode: function (sum) {
+            return "Cod valid! Suma ASCII (" + sum + ") este divizibilă cu 7.";
+          },
+          apkMissing: "Linkul APK nu este setat.",
+          stripeMissing: "Linkul Stripe Checkout nu este setat."
+        },
+        en: {
+          pageTitle: "Warranties & Alerts — Never miss a warranty or deadline",
+          brand: "Warranties & Alerts",
+          navFeatures: "Features",
+          navPricing: "Free vs. PRO",
+          navActivate: "Activate & Test",
+          navSettings: "Settings",
+          navWeb: "Web",
+          navGetPro: "to PRO",
+          heroBadge: "Android • Local data • No account",
+          heroTitle: "Never miss a warranty or deadline again.",
+          heroSubtitle: "Keep track of all your warranties, receipts, invoices, and subscriptions in one place on your Android phone. Get reminders before they expire, fast and hassle-free.",
+          downloadApkBtn: "Download APK (Android)",
+          unlockProBtn: "Unlock PRO — 19.99 RON",
+          stat1Title: "100% Local",
+          stat1Sub: "Full control on your phone",
+          stat2Title: "19.99 RON",
+          stat2Sub: "One-time PRO payment",
+          stat3Sub: "Instant activation",
+          mockupLabel: "Quick view",
+          mockupAppName: "Warranties & Alerts",
+          badgeFree: "FREE",
+          badgePro: "PRO ACTIVE",
+          mockItem1Title: 'Laptop Ultrabook 14"',
+          mockItem1Meta: "24-month warranty • Expires in 18 days",
+          mockBadgeAlert: "Alert",
+          mockItem2Title: "Automatic Espresso Machine",
+          mockItem2Meta: "36-month warranty • Active",
+          mockItem3Title: "Policy / Service / Receipt",
+          mockItem3Meta: "Automatic reminder before due date",
+          mockBadgeTerm: "Deadline",
+          mockupFooter: "Mobile preview • Tested code:",
+          featKicker: "Key features",
+          featTitle: "Everything organized, no lost paper slips",
+          featSubtitle: "Built for fast everyday use with focus on clarity, timely alerts, and simplicity.",
+          feat1Title: "Alerts before expiration",
+          feat1Desc: "Know in advance when a warranty or deadline is approaching so you can act before it is too late.",
+          feat2Title: "Clear item tracking",
+          feat2Desc: "Record purchase date, warranty duration, store, and key details in a clean, easy-to-scan list.",
+          feat3Title: "Instant PRO activation",
+          feat3Desc: "Enter a PRO-XXXX-XXXX code directly in the app to unlock PRO features.",
+          priceKicker: "Transparent plans",
+          priceTitle: "Free vs. PRO Comparison",
+          priceSubtitle: "Start free on Android, and upgrade to PRO with a single payment when you want extended capacity.",
+          freeTitle: "Free",
+          freePrice: "0 RON",
+          freePeriod: "to get started",
+          freeDesc: "Ideal for trying the app and organizing your first warranties.",
+          freeB1: "Basic warranty and alert tracking",
+          freeB2: "Fast Android interface",
+          freeB3: "No recurring monthly subscription",
+          freeBtn: "Download free version",
+          proBadge: "One-time",
+          proPrice: "19.99 RON",
+          proPeriod: "one-time payment",
+          proDesc: "Full unlock via a PRO-XXXX-XXXX license code.",
+          proB1: "Everything in the Free plan",
+          proB2: "Extended capacity for warranties and alerts",
+          proB3: "Locally validated PRO-XXXX-XXXX activation code",
+          proBtn: "Buy PRO — 19.99 RON",
+          valKicker: "Local Checker & Generator",
+          valTitle: "Test PRO-XXXX-XXXX codes",
+          valDesc: "Local validation checks the PRO-XXXX-XXXX format and the ASCII sum rule of the 8 characters (sum % 7 === 0).",
+          valBtn: "Validate code",
+          genBtn: "Generate test code",
+          copyBtn: "Copy",
+          copiedBtn: "Copied",
+          langSavedText: "Active language: EN • Saved locally",
+          footerBrand: "Warranties & Alerts",
+          footerText: "Android app for tracking warranties and deadlines.",
+          footerPricing: "Pricing",
+          footerValidator: "Validator",
+          errFormat: "Invalid format. Use PRO-XXXX-XXXX (8 alphanumeric characters).",
+          errSum: function (sum, rem) {
+            return "ASCII sum is " + sum + ", and " + sum + " % 7 = " + rem + " (must be 0).";
+          },
+          okCode: function (sum) {
+            return "Valid code! ASCII sum (" + sum + ") is divisible by 7.";
+          },
+          apkMissing: "APK download link is not set.",
+          stripeMissing: "Stripe Checkout link is not set."
+        }
+      };
+
+      var activeLang = "ro";
+      try {
+        var savedL = localStorage.getItem(LANG_STORAGE_KEY);
+        if (savedL === "en" || savedL === "ro") activeLang = savedL;
+      } catch (e) {}
+
+      var lastValidationState = null;
+
+      function currentDict() {
+        return DICT[activeLang] || DICT.ro;
+      }
+
+      function paintButtons() {
+        var roBtn = document.getElementById("top-lang-ro");
+        var enBtn = document.getElementById("top-lang-en");
+        if (!roBtn || !enBtn) return;
+
+        if (activeLang === "en") {
+          enBtn.className = "rounded bg-amberacc px-1 py-0.5 text-slate-950 transition cursor-pointer sm:rounded-md sm:px-2 sm:py-1";
+          roBtn.className = "rounded px-1 py-0.5 text-slate-300 hover:text-white transition cursor-pointer sm:rounded-md sm:px-2 sm:py-1";
+        } else {
+          roBtn.className = "rounded bg-amberacc px-1 py-0.5 text-slate-950 transition cursor-pointer sm:rounded-md sm:px-2 sm:py-1";
+          enBtn.className = "rounded px-1 py-0.5 text-slate-300 hover:text-white transition cursor-pointer sm:rounded-md sm:px-2 sm:py-1";
+        }
+      }
+
+      function applyLangNow() {
+        var d = currentDict();
+        document.documentElement.lang = activeLang;
+        document.title = d.pageTitle;
+        paintButtons();
+
+        var st = document.getElementById("lang-status");
+        if (st) st.textContent = d.langSavedText;
+
+        var items = document.querySelectorAll("[data-i18n]");
+        for (var i = 0; i < items.length; i++) {
+          var key = items[i].getAttribute("data-i18n");
+          if (key && Object.prototype.hasOwnProperty.call(d, key) && typeof d[key] === "string") {
+            items[i].textContent = d[key];
+          }
+        }
+
+        var box = document.getElementById("validation-result");
+        var badge = document.getElementById("mockup-badge");
+        if (box && box.classList.contains("hidden") && badge) {
+          badge.textContent = d.badgeFree;
+        } else if (lastValidationState !== null) {
+          var inp = document.getElementById("code-input");
+          var code = inp ? inp.value.trim().toUpperCase() : "";
+          var res = isValidProCode(code);
+          showResult(res.valid, res.reason);
+        }
+      }
+
+      function setLang(lang) {
+        activeLang = lang === "en" ? "en" : "ro";
+        try {
+          localStorage.setItem(LANG_STORAGE_KEY, activeLang);
+        } catch (e) {}
+        applyLangNow();
+      }
+
+      window.setLang = setLang;
+      window.setLanguage = setLang;
+
+      var CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+
+      function asciiSum8(code) {
+        var match = /^PRO-([A-Z0-9]{4})-([A-Z0-9]{4})$/.exec(String(code || "").trim().toUpperCase());
+        if (!match) return null;
+        var eight = match[1] + match[2];
+        var sum = 0;
+        for (var i = 0; i < eight.length; i++) {
+          sum += eight.charCodeAt(i);
+        }
+        return { sum: sum, eight: eight };
+      }
+
+      function isValidProCode(code) {
+        var d = currentDict();
+        var parsed = asciiSum8(code);
+        if (!parsed) {
+          return { valid: false, reason: d.errFormat };
+        }
+        if (parsed.sum % 7 !== 0) {
+          return { valid: false, reason: d.errSum(parsed.sum, parsed.sum % 7) };
+        }
+        return { valid: true, reason: d.okCode(parsed.sum) };
+      }
+
+      function generateValidProCode() {
+        for (var attempt = 0; attempt < 400; attempt++) {
+          var first7 = [];
+          var sum7 = 0;
+          for (var i = 0; i < 7; i++) {
+            var ch = CHARS[Math.floor(Math.random() * CHARS.length)];
+            first7.push(ch);
+            sum7 += ch.charCodeAt(0);
+          }
+          for (var j = 0; j < CHARS.length; j++) {
+            var candidate = CHARS[j];
+            if ((sum7 + candidate.charCodeAt(0)) % 7 === 0) {
+              var all8 = first7.join("") + candidate;
+              return "PRO-" + all8.slice(0, 4) + "-" + all8.slice(4, 8);
+            }
+          }
+        }
+        return "PRO-2222-2222";
+      }
+
+      function showResult(isOk, message) {
+        var d = currentDict();
+        var box = document.getElementById("validation-result");
+        var badge = document.getElementById("mockup-badge");
+        lastValidationState = isOk;
+        if (!box) return;
+
+        box.classList.remove(
+          "hidden",
+          "border-emeraldacc/40",
+          "bg-emeraldacc/10",
+          "text-emerald-300",
+          "border-rose-500/40",
+          "bg-rose-500/10",
+          "text-rose-300"
+        );
+
+        if (isOk) {
+          box.classList.add("border-emeraldacc/40", "bg-emeraldacc/10", "text-emerald-300");
+          if (badge) {
+            badge.textContent = d.badgePro;
+            badge.className = "shrink-0 whitespace-nowrap rounded-full bg-emeraldacc/15 px-2.5 py-1 text-[11px] font-bold text-emeraldacc border border-emeraldacc/30";
+          }
+        } else {
+          box.classList.add("border-rose-500/40", "bg-rose-500/10", "text-rose-300");
+          if (badge) {
+            badge.textContent = d.badgeFree;
+            badge.className = "shrink-0 whitespace-nowrap rounded-full bg-slate-800 px-2.5 py-1 text-[11px] font-semibold text-slate-300 border border-slate-700";
+          }
+        }
+
+        box.textContent = message;
+      }
+
+      window.handleCodeInput = function (inputEl) {
+        var d = currentDict();
+        inputEl.value = inputEl.value.toUpperCase();
+        var code = inputEl.value.trim();
+        var mc = document.getElementById("mockup-code");
+        if (mc) mc.textContent = code || "—";
+        if (!code) {
+          lastValidationState = null;
+          try { localStorage.removeItem(PRO_CODE_STORAGE_KEY); } catch (e) {}
+          var box = document.getElementById("validation-result");
+          var badge = document.getElementById("mockup-badge");
+          if (box) box.classList.add("hidden");
+          if (badge) {
+            badge.textContent = d.badgeFree;
+            badge.className = "shrink-0 whitespace-nowrap rounded-full bg-slate-800 px-2.5 py-1 text-[11px] font-semibold text-slate-300 border border-slate-700";
+          }
+        }
+      };
+
+      window.validateCurrentCode = function () {
+        var input = document.getElementById("code-input");
+        if (!input) return;
+        var code = input.value.trim().toUpperCase();
+        input.value = code;
+        var mc = document.getElementById("mockup-code");
+        if (mc) mc.textContent = code || "—";
+        var res = isValidProCode(code);
+        if (res.valid) {
+          try { localStorage.setItem(PRO_CODE_STORAGE_KEY, code); } catch (e) {}
+        }
+        showResult(res.valid, res.reason);
+      };
+
+      window.generateAndFillCode = function () {
+        var code = generateValidProCode();
+        var input = document.getElementById("code-input");
+        if (input) input.value = code;
+        var mc = document.getElementById("mockup-code");
+        if (mc) mc.textContent = code;
+        window.validateCurrentCode();
+      };
+
+      window.copyCurrentCode = function () {
+        var d = currentDict();
+        var input = document.getElementById("code-input");
+        var btn = document.getElementById("copy-code-btn");
+        if (!input) return;
+        var code = input.value.trim().toUpperCase();
+        if (!code) return;
+
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(code).then(function () {
+            if (btn) {
+              btn.textContent = d.copiedBtn;
+              setTimeout(function () {
+                if (btn) btn.textContent = currentDict().copyBtn;
+              }, 1500);
+            }
+          }).catch(function () {
+            input.select();
+            document.execCommand("copy");
+          });
+        } else {
+          input.select();
+          document.execCommand("copy");
+        }
+      };
+
+      function getOrCreateProRef() {
+        var ref = "";
+        try { ref = localStorage.getItem(PRO_REF_STORAGE_KEY) || ""; } catch (e) {}
+        if (!ref) {
+          ref = "ultim_ref_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 8);
+          try { localStorage.setItem(PRO_REF_STORAGE_KEY, ref); } catch (e) {}
+        }
+        return ref;
+      }
+
+      function activateProCodeLocally(code) {
+        var cleanCode = String(code || "").trim().toUpperCase();
+        var res = isValidProCode(cleanCode);
+        if (!res.valid) return false;
+
+        try { localStorage.setItem(PRO_CODE_STORAGE_KEY, cleanCode); } catch (e) {}
+        var input = document.getElementById("code-input");
+        var mockupCode = document.getElementById("mockup-code");
+        if (input) input.value = cleanCode;
+        if (mockupCode) mockupCode.textContent = cleanCode;
+        showResult(true, res.reason);
+        return true;
+      }
+
+      window.handleApkClick = function (event) {
+        if (!APK_DOWNLOAD_URL) {
+          event.preventDefault();
+          alert(currentDict().apkMissing);
+          return;
+        }
+        event.preventDefault();
+        window.open(APK_DOWNLOAD_URL, "_blank", "noopener,noreferrer");
+      };
+
+      window.handleStripeClick = function (event) {
+        getOrCreateProRef();
+        if (!STRIPE_PAYMENT_LINK) {
+          event.preventDefault();
+          alert(currentDict().stripeMissing);
+        }
+      };
+
+      function wireEvents() {
+        var roBtn = document.getElementById("top-lang-ro");
+        var enBtn = document.getElementById("top-lang-en");
+        if (roBtn) {
+          roBtn.onclick = function () { setLang("ro"); };
+          roBtn.addEventListener("click", function () { setLang("ro"); });
+        }
+        if (enBtn) {
+          enBtn.onclick = function () { setLang("en"); };
+          enBtn.addEventListener("click", function () { setLang("en"); });
+        }
+
+        applyLangNow();
+
+        var savedCode = "";
+        try { savedCode = localStorage.getItem(PRO_CODE_STORAGE_KEY) || ""; } catch (e) {}
+        if (savedCode && isValidProCode(savedCode).valid) {
+          activateProCodeLocally(savedCode);
+        }
+      }
+
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", wireEvents);
+      } else {
+        wireEvents();
+      }
+    })();
+  </script>
+</body>
+</html>
