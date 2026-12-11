@@ -35,48 +35,52 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      padding: 12px 16px;
-      background: rgba(11, 17, 30, 0.95);
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 10px 12px;
+      background: rgba(11, 17, 30, 0.96);
       border-bottom: 1px solid var(--border);
       backdrop-filter: blur(8px);
     }
     .brand {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
       text-decoration: none;
       color: var(--text);
       font-weight: 700;
-      font-size: 1rem;
+      font-size: 0.92rem;
       white-space: nowrap;
     }
     .brand-icon {
-      width: 28px;
-      height: 28px;
+      width: 24px;
+      height: 24px;
       border-radius: 999px;
       background: var(--surface-2);
       border: 1px solid var(--border);
       display: grid;
       place-items: center;
       color: #60a5fa;
-      font-size: 0.95rem;
+      font-size: 0.85rem;
+      flex-shrink: 0;
     }
-    .nav-actions {
+    .nav-group {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
+      flex-wrap: wrap;
     }
     .nav-btn {
-      padding: 7px 12px;
-      border-radius: 10px;
+      padding: 5px 9px;
+      border-radius: 8px;
       border: 1px solid var(--border);
       background: var(--surface-2);
       color: var(--text);
-      font-size: 0.85rem;
+      font-size: 0.78rem;
       font-weight: 600;
       cursor: pointer;
-      text-decoration: none;
+      line-height: 1.2;
+      white-space: nowrap;
     }
     .nav-btn.pro {
       background: var(--amber);
@@ -84,63 +88,85 @@
       color: #111827;
       font-weight: 700;
     }
+    .lang-switch {
+      display: inline-flex;
+      align-items: center;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--bg);
+      padding: 2px;
+      gap: 2px;
+    }
+    .lang-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 4px 7px;
+      border-radius: 6px;
+      cursor: pointer;
+      line-height: 1;
+    }
+    .lang-btn.active {
+      background: var(--surface-2);
+      color: var(--text);
+    }
     .container {
-      max-width: 680px;
+      max-width: 640px;
       margin: 0 auto;
-      padding: 28px 18px 40px;
+      padding: 22px 16px 36px;
     }
     .badge-pill {
       display: inline-flex;
       align-items: center;
-      gap: 8px;
-      padding: 6px 14px;
+      gap: 7px;
+      padding: 5px 12px;
       border-radius: 999px;
       background: var(--pill-bg);
       border: 1px solid var(--pill-border);
       color: var(--pill-text);
-      font-size: 0.85rem;
+      font-size: 0.78rem;
       font-weight: 600;
-      margin-bottom: 20px;
+      margin-bottom: 16px;
     }
     .dot {
-      width: 7px;
-      height: 7px;
+      width: 6px;
+      height: 6px;
       border-radius: 50%;
       background: var(--pill-text);
     }
     h1 {
-      font-size: clamp(2.1rem, 7vw, 3.1rem);
-      line-height: 1.08;
+      font-size: clamp(1.65rem, 6.2vw, 2.5rem);
+      line-height: 1.12;
       letter-spacing: -0.02em;
-      margin: 0 0 18px;
+      margin: 0 0 14px;
       font-weight: 800;
     }
     .lead {
-      font-size: 1.08rem;
-      line-height: 1.55;
+      font-size: 0.96rem;
+      line-height: 1.5;
       color: #cbd5e1;
-      margin: 0 0 26px;
-      max-width: 580px;
+      margin: 0 0 22px;
     }
     .cta-stack {
       display: flex;
       flex-direction: column;
-      gap: 12px;
-      margin-bottom: 34px;
+      gap: 10px;
+      margin-bottom: 26px;
     }
     .btn-main {
       width: 100%;
-      padding: 15px 18px;
-      border-radius: 14px;
+      padding: 13px 16px;
+      border-radius: 12px;
       border: none;
-      font-size: 1.02rem;
+      font-size: 0.95rem;
       font-weight: 700;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 10px;
-      text-decoration: none;
+      gap: 8px;
     }
     .btn-apk {
       background: var(--green);
@@ -155,44 +181,44 @@
     .highlights {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 14px;
-      padding-top: 8px;
+      gap: 10px;
+      padding-top: 6px;
       border-top: 1px solid rgba(148, 163, 184, 0.14);
     }
-    .hl-item { padding-top: 10px; }
+    .hl-item { padding-top: 8px; }
     .hl-title {
-      font-size: 0.98rem;
+      font-size: 0.88rem;
       font-weight: 800;
-      margin-bottom: 4px;
+      margin-bottom: 3px;
     }
     .hl-title.white { color: #ffffff; }
     .hl-title.amber { color: var(--amber); }
     .hl-title.emerald { color: #34d399; }
     .hl-sub {
-      font-size: 0.88rem;
-      line-height: 1.35;
+      font-size: 0.78rem;
+      line-height: 1.3;
       color: var(--muted);
     }
     .panel {
-      margin-top: 26px;
+      margin-top: 20px;
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 16px;
+      border-radius: 12px;
+      padding: 14px;
       display: none;
     }
     .panel.active { display: block; }
-    .panel h2 { font-size: 1.05rem; margin: 0 0 10px; }
-    .panel p, .panel li { color: #cbd5e1; font-size: 0.92rem; line-height: 1.5; }
-    .panel ul { margin: 8px 0 0; padding-left: 18px; }
+    .panel h2 { font-size: 0.98rem; margin: 0 0 8px; }
+    .panel p, .panel li { color: #cbd5e1; font-size: 0.86rem; line-height: 1.45; }
+    .panel ul { margin: 6px 0 0; padding-left: 16px; }
     .code-box {
-      margin-top: 10px;
-      padding: 10px 12px;
-      border-radius: 10px;
+      margin-top: 8px;
+      padding: 9px 11px;
+      border-radius: 8px;
       background: var(--bg);
       border: 1px solid var(--border);
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 0.85rem;
+      font-size: 0.78rem;
       color: #e2e8f0;
       word-break: break-all;
     }
@@ -202,91 +228,175 @@
   <header class="topbar">
     <a class="brand" href="#top" onclick="openSection('top'); return false;">
       <span class="brand-icon">🛡</span>
-      <span>Garanții &amp; Alerte</span>
+      <span data-i18n="brand">Garanții &amp; Alerte</span>
     </a>
-    <nav class="nav-actions">
-      <button type="button" class="nav-btn" onclick="openSection('web')">Web</button>
-      <button type="button" class="nav-btn" onclick="openSection('apk')">APK</button>
-      <button type="button" class="nav-btn pro" onclick="openSection('pro')">la PRO</button>
-    </nav>
+
+    <div class="nav-group">
+      <button type="button" class="nav-btn" onclick="openSection('web')" data-i18n="navWeb">Web</button>
+      <button type="button" class="nav-btn" onclick="openSection('apk')" data-i18n="navApk">APK</button>
+      <button type="button" class="nav-btn pro" onclick="openSection('pro')" data-i18n="navPro">la PRO</button>
+
+      <div class="lang-switch" role="group" aria-label="Language switcher">
+        <button type="button" class="lang-btn active" id="btn-ro" onclick="setLang('ro')">RO</button>
+        <button type="button" class="lang-btn" id="btn-en" onclick="setLang('en')">EN</button>
+      </div>
+    </div>
   </header>
 
   <main class="container" id="top">
     <div class="badge-pill">
       <span class="dot"></span>
-      <span>Android · Date locale · Fără cont</span>
+      <span data-i18n="pill">Android · Date locale · Fără cont</span>
     </div>
 
-    <h1>Nu mai pierde nicio garanție sau termen limită.</h1>
+    <h1 data-i18n="h1">Nu mai pierde nicio garanție sau termen limită.</h1>
 
-    <p class="lead">
+    <p class="lead" data-i18n="lead">
       Ține evidența tuturor garanțiilor, bonurilor, facturilor și abonamentelor într-un singur loc pe telefonul tău Android. Primești alerte înainte să expire, rapid și fără bătăi de cap.
     </p>
 
     <div class="cta-stack">
       <button type="button" class="btn-main btn-apk" onclick="openSection('apk')">
         <span>⬇</span>
-        <span>Descarcă APK (Android)</span>
+        <span data-i18n="ctaApk">Descarcă APK (Android)</span>
       </button>
 
       <button type="button" class="btn-main btn-pro" onclick="openSection('pro')">
         <span>⚡</span>
-        <span>Deblochează PRO — 19,99 RON</span>
+        <span data-i18n="ctaPro">Deblochează PRO — 19,99 RON</span>
       </button>
     </div>
 
-    <section class="highlights" aria-label="Avantaje">
+    <section class="highlights" aria-label="Highlights">
       <div class="hl-item">
-        <div class="hl-title white">100% Local</div>
-        <div class="hl-sub">Control deplin pe telefon</div>
+        <div class="hl-title white" data-i18n="hl1Title">100% Local</div>
+        <div class="hl-sub" data-i18n="hl1Sub">Control deplin pe telefon</div>
       </div>
       <div class="hl-item">
-        <div class="hl-title amber">19,99 RON</div>
-        <div class="hl-sub">Plată unică PRO</div>
+        <div class="hl-title amber" data-i18n="hl2Title">19,99 RON</div>
+        <div class="hl-sub" data-i18n="hl2Sub">Plată unică PRO</div>
       </div>
       <div class="hl-item">
-        <div class="hl-title emerald">PRO-XXXX-XXXX</div>
-        <div class="hl-sub">Activare instantă</div>
+        <div class="hl-title emerald" data-i18n="hl3Title">PRO-XXXX-XXXX</div>
+        <div class="hl-sub" data-i18n="hl3Sub">Activare instantă</div>
       </div>
     </section>
 
     <section class="panel" id="sec-web">
-      <h2>Versiunea Web</h2>
-      <p>Acces rapid din browser la evidența garanțiilor și la fișierul de date <code>garantii.json</code> din proiectul curent.</p>
-      <div class="code-box">Sursă date: ./garantii.json</div>
+      <h2 data-i18n="webTitle">Versiunea Web</h2>
+      <p data-i18n="webDesc">Acces rapid din browser la evidența garanțiilor și la fișierul de date garantii.json din proiectul curent.</p>
+      <div class="code-box" data-i18n="webSource">Sursă date: ./garantii.json</div>
     </section>
 
     <section class="panel" id="sec-apk">
-      <h2>Instalare APK (Android)</h2>
-      <p>Instalează pachetul APK pe telefonul tău Android pentru acces direct din aplicație și alerte locale.</p>
+      <h2 data-i18n="apkTitle">Instalare APK (Android)</h2>
+      <p data-i18n="apkDesc">Instalează pachetul APK pe telefonul tău Android pentru acces direct din aplicație și alerte locale.</p>
       <ul>
-        <li>Descarcă fișierul APK nou generat pentru acest proiect.</li>
-        <li>Permite instalarea din sursa aleasă și finalizează actualizarea/instalarea.</li>
+        <li data-i18n="apkLi1">Descarcă fișierul APK nou generat pentru acest proiect.</li>
+        <li data-i18n="apkLi2">Permite instalarea din sursa aleasă și finalizează actualizarea/instalarea.</li>
       </ul>
-      <div class="code-box" id="apk-status">Pachetul APK urmează să fie legat la release-ul acestui proiect.</div>
+      <div class="code-box" data-i18n="apkStatus">Pachetul APK urmează să fie legat la release-ul acestui proiect.</div>
     </section>
 
     <section class="panel" id="sec-pro">
-      <h2>Activare PRO — 19,99 RON</h2>
-      <p>Plată unică PRO cu activare instantă folosind codul în format <strong>PRO-XXXX-XXXX</strong>.</p>
-      <div class="code-box">Format cod: PRO-XXXX-XXXX</div>
+      <h2 data-i18n="proTitle">Activare PRO — 19,99 RON</h2>
+      <p data-i18n="proDesc">Plată unică PRO cu activare instantă folosind codul în format PRO-XXXX-XXXX.</p>
+      <div class="code-box" data-i18n="proCode">Format cod: PRO-XXXX-XXXX</div>
     </section>
   </main>
 
   <script>
-    function openSection(section) {
-      ['web', 'apk', 'pro'].forEach(key => {
-        const el = document.getElementById('sec-' + key);
-        if (!el) return;
-        el.classList.toggle('active', key === section);
+    const I18N = {
+      ro: {
+        title: "Garanții & Alerte",
+        brand: "Garanții & Alerte",
+        navWeb: "Web",
+        navApk: "APK",
+        navPro: "la PRO",
+        pill: "Android · Date locale · Fără cont",
+        h1: "Nu mai pierde nicio garanție sau termen limită.",
+        lead: "Ține evidența tuturor garanțiilor, bonurilor, facturilor și abonamentelor într-un singur loc pe telefonul tău Android. Primești alerte înainte să expire, rapid și fără bătăi de cap.",
+        ctaApk: "Descarcă APK (Android)",
+        ctaPro: "Deblochează PRO — 19,99 RON",
+        hl1Title: "100% Local",
+        hl1Sub: "Control deplin pe telefon",
+        hl2Title: "19,99 RON",
+        hl2Sub: "Plată unică PRO",
+        hl3Title: "PRO-XXXX-XXXX",
+        hl3Sub: "Activare instantă",
+        webTitle: "Versiunea Web",
+        webDesc: "Acces rapid din browser la evidența garanțiilor și la fișierul de date garantii.json din proiectul curent.",
+        webSource: "Sursă date: ./garantii.json",
+        apkTitle: "Instalare APK (Android)",
+        apkDesc: "Instalează pachetul APK pe telefonul tău Android pentru acces direct din aplicație și alerte locale.",
+        apkLi1: "Descarcă fișierul APK nou generat pentru acest proiect.",
+        apkLi2: "Permite instalarea din sursa aleasă și finalizează actualizarea/instalarea.",
+        apkStatus: "Pachetul APK urmează să fie legat la release-ul acestui proiect.",
+        proTitle: "Activare PRO — 19,99 RON",
+        proDesc: "Plată unică PRO cu activare instantă folosind codul în format PRO-XXXX-XXXX.",
+        proCode: "Format cod: PRO-XXXX-XXXX"
+      },
+      en: {
+        title: "Warranties & Alerts",
+        brand: "Warranties & Alerts",
+        navWeb: "Web",
+        navApk: "APK",
+        navPro: "go PRO",
+        pill: "Android · Local data · No account",
+        h1: "Never miss a warranty or deadline again.",
+        lead: "Keep track of all warranties, receipts, invoices, and subscriptions in one place on your Android phone. Get alerts before they expire, fast and hassle-free.",
+        ctaApk: "Download APK (Android)",
+        ctaPro: "Unlock PRO — 19.99 RON",
+        hl1Title: "100% Local",
+        hl1Sub: "Full control on phone",
+        hl2Title: "19.99 RON",
+        hl2Sub: "One-time PRO payment",
+        hl3Title: "PRO-XXXX-XXXX",
+        hl3Sub: "Instant activation",
+        webTitle: "Web Version",
+        webDesc: "Quick browser access to your warranty list and the garantii.json data file in the current project.",
+        webSource: "Data source: ./garantii.json",
+        apkTitle: "APK Installation (Android)",
+        apkDesc: "Install the APK package on your Android phone for direct app access and local alerts.",
+        apkLi1: "Download the new APK file built for this project.",
+        apkLi2: "Allow installation from the selected source and complete the update/install.",
+        apkStatus: "The APK package will be linked to this project's release.",
+        proTitle: "PRO Activation — 19.99 RON",
+        proDesc: "One-time PRO payment with instant activation using a PRO-XXXX-XXXX code.",
+        proCode: "Code format: PRO-XXXX-XXXX"
+      }
+    };
+
+    function setLang(lang) {
+      const dict = I18N[lang] || I18N.ro;
+      document.documentElement.lang = lang;
+      document.title = dict.title;
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        const key = el.getAttribute("data-i18n");
+        if (dict[key] !== undefined) {
+          el.textContent = dict[key];
+        }
       });
-      if (section === 'top') {
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+      document.getElementById("btn-ro").classList.toggle("active", lang === "ro");
+      document.getElementById("btn-en").classList.toggle("active", lang === "en");
+      localStorage.setItem("ultim_lang", lang);
+    }
+
+    function openSection(section) {
+      ["web", "apk", "pro"].forEach(key => {
+        const el = document.getElementById("sec-" + key);
+        if (!el) return;
+        el.classList.toggle("active", key === section);
+      });
+      if (section === "top") {
+        window.scrollTo({ top: 0, behavior: "smooth" });
       } else {
-        const target = document.getElementById('sec-' + section);
-        if (target) target.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        const target = document.getElementById("sec-" + section);
+        if (target) target.scrollIntoView({ behavior: "smooth", block: "nearest" });
       }
     }
+
+    setLang(localStorage.getItem("ultim_lang") || "ro");
   </script>
 </body>
 </html>
