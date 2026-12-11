@@ -29,30 +29,38 @@
 
   <!-- Navbar -->
   <header class="sticky top-0 z-40 border-b border-borderdark bg-slatebg/95 backdrop-blur">
-    <div class="mx-auto flex max-w-6xl items-center justify-between gap-2 px-3 py-2.5 sm:px-6 sm:py-4">
-      <a href="#" class="flex min-w-0 flex-1 items-center gap-1.5 text-xs font-bold tracking-tight text-white sm:flex-initial sm:gap-2 sm:text-lg whitespace-nowrap">
-        <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-xl bg-amberacc/15 text-amberacc border border-amberacc/30 text-xs sm:h-9 sm:w-9 sm:text-base">
+    <div class="mx-auto flex max-w-6xl items-center justify-between gap-1 px-2 py-2.5 sm:px-6 sm:py-4">
+      <a href="#" class="flex min-w-0 flex-1 items-center gap-1 text-[11px] font-bold tracking-tight text-white sm:flex-initial sm:gap-2 sm:text-lg whitespace-nowrap">
+        <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-amberacc/15 text-amberacc border border-amberacc/30 text-[11px] sm:h-9 sm:w-9 sm:rounded-xl sm:text-base">
           🛡️
         </span>
-        <span class="truncate">Garanții <span class="text-amberacc">&amp;</span> Alerte</span>
+        <span class="truncate" data-i18n="brand">Garanții <span class="text-amberacc">&amp;</span> Alerte</span>
       </a>
 
       <nav class="hidden items-center gap-7 text-sm font-medium text-slate-300 md:flex">
-        <a href="#functii" class="hover:text-white transition">Funcții</a>
-        <a href="#preturi" class="hover:text-white transition">Gratuit vs. PRO</a>
-        <a href="#activare" class="hover:text-white transition">Activare &amp; Test</a>
+        <a href="#functii" class="hover:text-white transition" data-i18n="navFeatures">Funcții</a>
+        <a href="#preturi" class="hover:text-white transition" data-i18n="navPricing">Gratuit vs. PRO</a>
+        <a href="#activare" class="hover:text-white transition" data-i18n="navActivate">Activare &amp; Test</a>
       </nav>
 
-      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-        <a href="https://garantii-alerte-ultim.agerge2006.workers.dev/" target="_blank" rel="noopener noreferrer" class="rounded-lg bg-slate-800 px-2.5 py-1.5 text-xs font-semibold text-slate-200 border border-slate-700 hover:bg-slate-700 transition whitespace-nowrap shrink-0 sm:rounded-xl sm:px-3 sm:py-2 sm:text-sm">
+      <div class="flex items-center gap-1 sm:gap-2 shrink-0">
+        <a href="https://garantii-alerte-ultim.agerge2006.workers.dev/" target="_blank" rel="noopener noreferrer" class="rounded-lg bg-slate-800 px-1.5 py-1 text-[10px] font-semibold text-slate-200 border border-slate-700 hover:bg-slate-700 transition whitespace-nowrap shrink-0 sm:rounded-xl sm:px-3 sm:py-2 sm:text-sm" data-i18n="navWeb">
           Web
         </a>
-        <a id="nav-download-btn" href="https://github.com/agerge2006-afk/garantii-alerte-ultim/releases/download/v1.1.0/app-debug.apk" onclick="handleApkClick(event)" class="rounded-lg bg-slate-800 px-2.5 py-1.5 text-xs font-semibold text-white border border-slate-700 hover:bg-slate-700 transition whitespace-nowrap shrink-0 sm:rounded-xl sm:px-3.5 sm:py-2 sm:text-sm">
+        <a id="nav-download-btn" href="https://github.com/agerge2006-afk/garantii-alerte-ultim/releases/download/v1.1.0/app-debug.apk" onclick="handleApkClick(event)" class="rounded-lg bg-slate-800 px-1.5 py-1 text-[10px] font-semibold text-white border border-slate-700 hover:bg-slate-700 transition whitespace-nowrap shrink-0 sm:rounded-xl sm:px-3.5 sm:py-2 sm:text-sm">
           APK
         </a>
-        <a href="#preturi" class="rounded-lg bg-amberacc px-2.5 py-1.5 text-xs font-semibold text-slate-950 hover:bg-amber-400 transition whitespace-nowrap shrink-0 sm:rounded-xl sm:px-3.5 sm:py-2 sm:text-sm">
+        <a href="#preturi" class="rounded-lg bg-amberacc px-1.5 py-1 text-[10px] font-semibold text-slate-950 hover:bg-amber-400 transition whitespace-nowrap shrink-0 sm:rounded-xl sm:px-3.5 sm:py-2 sm:text-sm" data-i18n="navGetPro">
           Ia PRO
         </a>
+        <div class="flex items-center rounded-lg bg-slate-800/90 p-0.5 border border-slate-700 shrink-0">
+          <button id="top-lang-ro" type="button" onclick="setLanguage('ro')" class="rounded-md px-1 py-0.5 text-[9px] font-bold text-slate-950 bg-amberacc transition whitespace-nowrap shrink-0 sm:px-2 sm:py-1 sm:text-xs">
+            RO
+          </button>
+          <button id="top-lang-en" type="button" onclick="setLanguage('en')" class="rounded-md px-1 py-0.5 text-[9px] font-bold text-slate-300 hover:text-white transition whitespace-nowrap shrink-0 sm:px-2 sm:py-1 sm:text-xs">
+            EN
+          </button>
+        </div>
       </div>
     </div>
   </header>
@@ -63,38 +71,38 @@
       <div class="lg:col-span-7 space-y-5 sm:space-y-6">
         <div class="inline-flex items-center gap-2 rounded-full border border-emeraldacc/30 bg-emeraldacc/10 px-3 py-1 text-xs font-medium text-emeraldacc whitespace-nowrap max-w-full overflow-x-auto">
           <span class="shrink-0">●</span>
-          <span>Android • Date locale • Fără cont</span>
+          <span data-i18n="heroBadge">Android • Date locale • Fără cont</span>
         </div>
 
-        <h1 class="text-3xl font-extrabold tracking-tight text-white sm:text-5xl leading-[1.15]">
+        <h1 class="text-3xl font-extrabold tracking-tight text-white sm:text-5xl leading-[1.15]" data-i18n="heroTitle">
           Nu mai pierde nicio garanție sau termen limită.
         </h1>
 
-        <p class="max-w-2xl text-sm sm:text-lg text-slate-300 leading-relaxed">
+        <p class="max-w-2xl text-sm sm:text-lg text-slate-300 leading-relaxed" data-i18n="heroSubtitle">
           Ține evidența tuturor garanțiilor, bonurilor, facturilor și abonamentelor într-un singur loc pe telefonul tău Android. Primești alerte înainte să expire, rapid și fără bătăi de cap.
         </p>
 
         <div id="descarca" class="flex flex-col gap-3 pt-1 sm:flex-row sm:flex-wrap sm:items-center sm:gap-4">
-          <a id="hero-download-btn" href="https://github.com/agerge2006-afk/garantii-alerte-ultim/releases/download/v1.1.0/app-debug.apk" onclick="handleApkClick(event)" class="inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-emeraldacc px-5 py-3.5 text-sm font-bold text-slate-950 shadow-lg shadow-emeraldacc/20 hover:bg-emerald-400 transition whitespace-nowrap sm:w-auto sm:px-6 sm:text-base">
+          <a id="hero-download-btn" href="https://github.com/agerge2006-afk/garantii-alerte-ultim/releases/download/v1.1.0/app-debug.apk" onclick="handleApkClick(event)" class="inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-emeraldacc px-5 py-3.5 text-sm font-bold text-slate-950 shadow-lg shadow-emeraldacc/20 hover:bg-emerald-400 transition whitespace-nowrap sm:w-auto sm:px-6 sm:text-base" data-i18n="downloadApkBtn">
             ⬇️ Descarcă APK (Android)
           </a>
-          <a id="hero-stripe-btn" href="https://buy.stripe.com/00w7sN861aUb8n4aDK0oM00" target="_blank" rel="noopener noreferrer" onclick="handleStripeClick(event)" class="inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-amberacc px-5 py-3.5 text-sm font-bold text-slate-950 shadow-lg shadow-amberacc/20 hover:bg-amber-400 transition whitespace-nowrap sm:w-auto sm:px-6 sm:text-base">
+          <a id="hero-stripe-btn" href="https://buy.stripe.com/00w7sN861aUb8n4aDK0oM00" target="_blank" rel="noopener noreferrer" onclick="handleStripeClick(event)" class="inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-amberacc px-5 py-3.5 text-sm font-bold text-slate-950 shadow-lg shadow-amberacc/20 hover:bg-amber-400 transition whitespace-nowrap sm:w-auto sm:px-6 sm:text-base" data-i18n="unlockProBtn">
             ⚡ Deblochează PRO — 19,99 RON
           </a>
         </div>
 
         <div class="grid grid-cols-3 gap-3 border-t border-borderdark pt-5 text-xs sm:gap-4 sm:pt-6 sm:text-sm">
           <div>
-            <div class="font-bold text-white">100% Local</div>
-            <div class="text-slate-400 leading-snug">Control deplin pe telefon</div>
+            <div class="font-bold text-white" data-i18n="stat1Title">100% Local</div>
+            <div class="text-slate-400 leading-snug" data-i18n="stat1Sub">Control deplin pe telefon</div>
           </div>
           <div>
-            <div class="font-bold text-amberacc">19,99 RON</div>
-            <div class="text-slate-400 leading-snug">Plată unică PRO</div>
+            <div class="font-bold text-amberacc" data-i18n="stat2Title">19,99 RON</div>
+            <div class="text-slate-400 leading-snug" data-i18n="stat2Sub">Plată unică PRO</div>
           </div>
           <div>
             <div class="font-bold text-emeraldacc">PRO-XXXX-XXXX</div>
-            <div class="text-slate-400 leading-snug">Activare instantă</div>
+            <div class="text-slate-400 leading-snug" data-i18n="stat3Sub">Activare instantă</div>
           </div>
         </div>
       </div>
@@ -104,8 +112,8 @@
         <div class="mx-auto max-w-sm rounded-3xl border border-slate-700/80 bg-cardbg p-4 sm:p-5 shadow-2xl">
           <div class="flex items-center justify-between gap-2 border-b border-borderdark pb-3.5">
             <div class="min-w-0">
-              <div class="text-xs uppercase tracking-wider text-slate-400">Panou rapid</div>
-              <div class="text-base font-bold text-white truncate">Garanții &amp; Alerte</div>
+              <div class="text-xs uppercase tracking-wider text-slate-400" data-i18n="mockupLabel">Panou rapid</div>
+              <div class="text-base font-bold text-white truncate" data-i18n="mockupAppName">Garanții &amp; Alerte</div>
             </div>
             <span id="mockup-badge" class="shrink-0 whitespace-nowrap rounded-full bg-slate-800 px-3 py-1 text-xs font-semibold text-slate-300 border border-slate-700">
               GRATUIT
@@ -116,18 +124,18 @@
             <div class="rounded-2xl border border-borderdark bg-slatebg/90 p-3.5">
               <div class="flex items-start justify-between gap-2">
                 <div>
-                  <div class="text-sm font-semibold text-white">Laptop Ultrabook 14"</div>
-                  <div class="text-xs text-slate-400">Garanție 24 luni • Expiră în 18 zile</div>
+                  <div class="text-sm font-semibold text-white" data-i18n="mockItem1Title">Laptop Ultrabook 14"</div>
+                  <div class="text-xs text-slate-400" data-i18n="mockItem1Meta">Garanție 24 luni • Expiră în 18 zile</div>
                 </div>
-                <span class="shrink-0 rounded-lg bg-amberacc/15 px-2 py-1 text-xs font-bold text-amberacc">Alertă</span>
+                <span class="shrink-0 rounded-lg bg-amberacc/15 px-2 py-1 text-xs font-bold text-amberacc" data-i18n="mockBadgeAlert">Alertă</span>
               </div>
             </div>
 
             <div class="rounded-2xl border border-borderdark bg-slatebg/90 p-3.5">
               <div class="flex items-start justify-between gap-2">
                 <div>
-                  <div class="text-sm font-semibold text-white">Espressor Automat</div>
-                  <div class="text-xs text-slate-400">Garanție 36 luni • Activă</div>
+                  <div class="text-sm font-semibold text-white" data-i18n="mockItem2Title">Espressor Automat</div>
+                  <div class="text-xs text-slate-400" data-i18n="mockItem2Meta">Garanție 36 luni • Activă</div>
                 </div>
                 <span class="shrink-0 rounded-lg bg-emeraldacc/15 px-2 py-1 text-xs font-bold text-emeraldacc">OK</span>
               </div>
@@ -136,16 +144,16 @@
             <div class="rounded-2xl border border-borderdark bg-slatebg/90 p-3.5">
               <div class="flex items-start justify-between gap-2">
                 <div>
-                  <div class="text-sm font-semibold text-white">Poliță / Revizie / Bon</div>
-                  <div class="text-xs text-slate-400">Memento automat înainte de termen</div>
+                  <div class="text-sm font-semibold text-white" data-i18n="mockItem3Title">Poliță / Revizie / Bon</div>
+                  <div class="text-xs text-slate-400" data-i18n="mockItem3Meta">Memento automat înainte de termen</div>
                 </div>
-                <span class="shrink-0 rounded-lg bg-slate-800 px-2 py-1 text-xs font-semibold text-slate-300">Termen</span>
+                <span class="shrink-0 rounded-lg bg-slate-800 px-2 py-1 text-xs font-semibold text-slate-300" data-i18n="mockBadgeTerm">Termen</span>
               </div>
             </div>
           </div>
 
           <div class="mt-4 rounded-2xl border border-dashed border-slate-700 bg-slatebg/50 p-3 text-center text-xs text-slate-400 break-all">
-            <span>Previzualizare mobilă • Cod testat:</span> <span id="mockup-code" class="font-mono text-amberacc">—</span>
+            <span data-i18n="mockupFooter">Previzualizare mobilă • Cod testat:</span> <span id="mockup-code" class="font-mono text-amberacc">—</span>
           </div>
         </div>
       </div>
@@ -156,28 +164,28 @@
   <section id="functii" class="border-t border-borderdark bg-cardbg/40 py-14 sm:py-20">
     <div class="mx-auto max-w-6xl px-4 sm:px-6">
       <div class="max-w-2xl space-y-3">
-        <div class="text-xs font-bold uppercase tracking-widest text-amberacc">Funcționalități cheie</div>
-        <h2 class="text-2xl font-extrabold text-white sm:text-4xl">Totul organizat, fără foi de hârtie rătăcite</h2>
-        <p class="text-sm sm:text-base text-slate-300">Creat pentru utilizare rapidă zi de zi, cu accent pe claritate, alerte la timp și simplitate.</p>
+        <div class="text-xs font-bold uppercase tracking-widest text-amberacc" data-i18n="featKicker">Funcționalități cheie</div>
+        <h2 class="text-2xl font-extrabold text-white sm:text-4xl" data-i18n="featTitle">Totul organizat, fără foi de hârtie rătăcite</h2>
+        <p class="text-sm sm:text-base text-slate-300" data-i18n="featSubtitle">Creat pentru utilizare rapidă zi de zi, cu accent pe claritate, alerte la timp și simplitate.</p>
       </div>
 
       <div class="mt-8 sm:mt-10 grid gap-5 sm:gap-6 sm:grid-cols-2 lg:grid-cols-3">
         <div class="rounded-2xl border border-borderdark bg-cardbg p-5 sm:p-6">
           <div class="mb-3 text-2xl">🔔</div>
-          <h3 class="text-lg font-bold text-white">Alerte înainte de expirare</h3>
-          <p class="mt-2 text-sm text-slate-300 leading-relaxed">Afli din timp când se apropie finalul unei garanții sau al unui termen limită, ca să poți reacționa înainte să fie prea târziu.</p>
+          <h3 class="text-lg font-bold text-white" data-i18n="feat1Title">Alerte înainte de expirare</h3>
+          <p class="mt-2 text-sm text-slate-300 leading-relaxed" data-i18n="feat1Desc">Afli din timp când se apropie finalul unei garanții sau al unui termen limită, ca să poți reacționa înainte să fie prea târziu.</p>
         </div>
 
         <div class="rounded-2xl border border-borderdark bg-cardbg p-5 sm:p-6">
           <div class="mb-3 text-2xl">🧾</div>
-          <h3 class="text-lg font-bold text-white">Evidență clară a produselor</h3>
-          <p class="mt-2 text-sm text-slate-300 leading-relaxed">Notezi data achiziției, durata garanției, magazinul și detaliile importante într-o listă curată și ușor de parcurs.</p>
+          <h3 class="text-lg font-bold text-white" data-i18n="feat2Title">Evidență clară a produselor</h3>
+          <p class="mt-2 text-sm text-slate-300 leading-relaxed" data-i18n="feat2Desc">Notezi data achiziției, durata garanției, magazinul și detaliile importante într-o listă curată și ușor de parcurs.</p>
         </div>
 
         <div class="rounded-2xl border border-borderdark bg-cardbg p-5 sm:p-6">
           <div class="mb-3 text-2xl">⚡</div>
-          <h3 class="text-lg font-bold text-white">Activare PRO instantă</h3>
-          <p class="mt-2 text-sm text-slate-300 leading-relaxed">Introduci codul de forma PRO-XXXX-XXXX direct în aplicație pentru a debloca funcțiile PRO.</p>
+          <h3 class="text-lg font-bold text-white" data-i18n="feat3Title">Activare PRO instantă</h3>
+          <p class="mt-2 text-sm text-slate-300 leading-relaxed" data-i18n="feat3Desc">Introduci codul de forma PRO-XXXX-XXXX direct în aplicație pentru a debloca funcțiile PRO.</p>
         </div>
       </div>
     </div>
@@ -187,9 +195,9 @@
   <section id="preturi" class="border-t border-borderdark py-14 sm:py-20">
     <div class="mx-auto max-w-6xl px-4 sm:px-6">
       <div class="mx-auto max-w-2xl text-center space-y-3">
-        <div class="text-xs font-bold uppercase tracking-widest text-emeraldacc">Planuri transparente</div>
-        <h2 class="text-2xl font-extrabold text-white sm:text-4xl">Comparator Gratuit vs. PRO</h2>
-        <p class="text-sm sm:text-base text-slate-300">Începi gratuit pe Android, iar când vrei capacitate extinsă treci la PRO cu o singură plată.</p>
+        <div class="text-xs font-bold uppercase tracking-widest text-emeraldacc" data-i18n="priceKicker">Planuri transparente</div>
+        <h2 class="text-2xl font-extrabold text-white sm:text-4xl" data-i18n="priceTitle">Comparator Gratuit vs. PRO</h2>
+        <p class="text-sm sm:text-base text-slate-300" data-i18n="priceSubtitle">Începi gratuit pe Android, iar când vrei capacitate extinsă treci la PRO cu o singură plată.</p>
       </div>
 
       <div class="mt-10 sm:mt-12 grid gap-6 sm:gap-8 lg:grid-cols-2 max-w-4xl mx-auto">
@@ -197,24 +205,24 @@
         <div class="rounded-3xl border border-borderdark bg-cardbg p-6 sm:p-7 flex flex-col justify-between">
           <div>
             <div class="flex items-center justify-between gap-2">
-              <h3 class="text-xl font-bold text-white">Gratuit</h3>
+              <h3 class="text-xl font-bold text-white" data-i18n="freeTitle">Gratuit</h3>
               <span class="rounded-full bg-slate-800 px-3 py-1 text-xs font-semibold text-slate-300 whitespace-nowrap">Starter</span>
             </div>
             <div class="mt-4 flex flex-wrap items-baseline gap-2">
-              <span class="text-3xl sm:text-4xl font-extrabold text-white">0 RON</span>
-              <span class="text-sm text-slate-400">pentru început</span>
+              <span class="text-3xl sm:text-4xl font-extrabold text-white" data-i18n="freePrice">0 RON</span>
+              <span class="text-sm text-slate-400" data-i18n="freePeriod">pentru început</span>
             </div>
-            <p class="mt-3 text-sm text-slate-300">Ideal pentru a testa aplicația și a-ți organiza primele garanții.</p>
+            <p class="mt-3 text-sm text-slate-300" data-i18n="freeDesc">Ideal pentru a testa aplicația și a-ți organiza primele garanții.</p>
 
             <ul class="mt-6 space-y-3 text-sm text-slate-200">
-              <li class="flex items-start gap-2.5"><span class="text-emeraldacc font-bold">✓</span> <span>Evidență de bază a garanțiilor și alertelor</span></li>
-              <li class="flex items-start gap-2.5"><span class="text-emeraldacc font-bold">✓</span> <span>Interfață rapidă pe Android</span></li>
-              <li class="flex items-start gap-2.5"><span class="text-emeraldacc font-bold">✓</span> <span>Fără abonament lunar recurent</span></li>
+              <li class="flex items-start gap-2.5"><span class="text-emeraldacc font-bold">✓</span> <span data-i18n="freeB1">Evidență de bază a garanțiilor și alertelor</span></li>
+              <li class="flex items-start gap-2.5"><span class="text-emeraldacc font-bold">✓</span> <span data-i18n="freeB2">Interfață rapidă pe Android</span></li>
+              <li class="flex items-start gap-2.5"><span class="text-emeraldacc font-bold">✓</span> <span data-i18n="freeB3">Fără abonament lunar recurent</span></li>
             </ul>
           </div>
 
           <div class="mt-8">
-            <a href="https://github.com/agerge2006-afk/garantii-alerte-ultim/releases/download/v1.1.0/app-debug.apk" onclick="handleApkClick(event)" class="block w-full rounded-2xl border border-slate-700 bg-slate-800/80 py-3 px-4 text-center text-sm font-bold text-white hover:bg-slate-700 transition">
+            <a href="https://github.com/agerge2006-afk/garantii-alerte-ultim/releases/download/v1.1.0/app-debug.apk" onclick="handleApkClick(event)" class="block w-full rounded-2xl border border-slate-700 bg-slate-800/80 py-3 px-4 text-center text-sm font-bold text-white hover:bg-slate-700 transition" data-i18n="freeBtn">
               Descarcă versiunea gratuită
             </a>
           </div>
@@ -225,23 +233,23 @@
           <div>
             <div class="flex items-center justify-between gap-2">
               <h3 class="text-xl font-bold text-white">PRO</h3>
-              <span class="rounded-full bg-amberacc/15 px-3 py-1 text-xs font-bold text-amberacc border border-amberacc/30 whitespace-nowrap">Plată unică</span>
+              <span class="rounded-full bg-amberacc/15 px-3 py-1 text-xs font-bold text-amberacc border border-amberacc/30 whitespace-nowrap" data-i18n="proBadge">Plată unică</span>
             </div>
             <div class="mt-4 flex flex-wrap items-baseline gap-2">
-              <span class="text-3xl sm:text-4xl font-extrabold text-amberacc">19,99 RON</span>
-              <span class="text-sm text-slate-400">o singură dată</span>
+              <span class="text-3xl sm:text-4xl font-extrabold text-amberacc" data-i18n="proPrice">19,99 RON</span>
+              <span class="text-sm text-slate-400" data-i18n="proPeriod">o singură dată</span>
             </div>
-            <p class="mt-3 text-sm text-slate-300">Deblocare completă prin cod de licență PRO-XXXX-XXXX.</p>
+            <p class="mt-3 text-sm text-slate-300" data-i18n="proDesc">Deblocare completă prin cod de licență PRO-XXXX-XXXX.</p>
 
             <ul class="mt-6 space-y-3 text-sm text-slate-100">
-              <li class="flex items-start gap-2.5"><span class="text-amberacc font-bold">✓</span> <span>Tot ce include varianta Gratuită</span></li>
-              <li class="flex items-start gap-2.5"><span class="text-amberacc font-bold">✓</span> <span>Deblocare extinsă pentru garanții și alerte</span></li>
-              <li class="flex items-start gap-2.5"><span class="text-amberacc font-bold">✓</span> <span>Cod de activare PRO-XXXX-XXXX validat local</span></li>
+              <li class="flex items-start gap-2.5"><span class="text-amberacc font-bold">✓</span> <span data-i18n="proB1">Tot ce include varianta Gratuită</span></li>
+              <li class="flex items-start gap-2.5"><span class="text-amberacc font-bold">✓</span> <span data-i18n="proB2">Deblocare extinsă pentru garanții și alerte</span></li>
+              <li class="flex items-start gap-2.5"><span class="text-amberacc font-bold">✓</span> <span data-i18n="proB3">Cod de activare PRO-XXXX-XXXX validat local</span></li>
             </ul>
           </div>
 
           <div class="mt-8">
-            <a id="pricing-stripe-btn" href="https://buy.stripe.com/00w7sN861aUb8n4aDK0oM00" target="_blank" rel="noopener noreferrer" onclick="handleStripeClick(event)" class="block w-full rounded-2xl bg-amberacc py-3 px-4 text-center text-sm font-extrabold text-slate-950 hover:bg-amber-400 transition">
+            <a id="pricing-stripe-btn" href="https://buy.stripe.com/00w7sN861aUb8n4aDK0oM00" target="_blank" rel="noopener noreferrer" onclick="handleStripeClick(event)" class="block w-full rounded-2xl bg-amberacc py-3 px-4 text-center text-sm font-extrabold text-slate-950 hover:bg-amber-400 transition" data-i18n="proBtn">
               Cumpără PRO — 19,99 RON
             </a>
           </div>
@@ -256,10 +264,10 @@
       <div class="rounded-3xl border border-borderdark bg-cardbg p-5 sm:p-8 shadow-xl">
         <div class="space-y-2">
           <div class="inline-flex items-center gap-2 rounded-full bg-amberacc/10 px-3 py-1 text-xs font-bold text-amberacc">
-            <span>🧪 Verificare &amp; Generator Local</span>
+            <span data-i18n="valKicker">🧪 Verificare &amp; Generator Local</span>
           </div>
-          <h2 class="text-2xl font-extrabold text-white sm:text-3xl">Testează coduri PRO-XXXX-XXXX</h2>
-          <p class="text-sm text-slate-300">
+          <h2 class="text-2xl font-extrabold text-white sm:text-3xl" data-i18n="valTitle">Testează coduri PRO-XXXX-XXXX</h2>
+          <p class="text-sm text-slate-300" data-i18n="valDesc">
             Validarea locală verifică formatul PRO-XXXX-XXXX și regula sumei ASCII a celor 8 caractere (sum % 7 === 0).
           </p>
         </div>
@@ -277,6 +285,7 @@
             type="button"
             onclick="validateCurrentCode()"
             class="rounded-2xl bg-emeraldacc px-5 py-3 text-sm font-bold text-slate-950 hover:bg-emerald-400 transition cursor-pointer whitespace-nowrap"
+            data-i18n="valBtn"
           >
             Validează cod
           </button>
@@ -284,6 +293,7 @@
             type="button"
             onclick="generateAndFillCode()"
             class="rounded-2xl border border-amberacc/40 bg-amberacc/15 px-5 py-3 text-sm font-bold text-amberacc hover:bg-amberacc/25 transition cursor-pointer whitespace-nowrap"
+            data-i18n="genBtn"
           >
             Generează cod test
           </button>
@@ -292,6 +302,7 @@
             type="button"
             onclick="copyCurrentCode()"
             class="rounded-2xl border border-slate-700 bg-slate-800 px-4 py-3 text-sm font-semibold text-slate-200 hover:bg-slate-700 transition cursor-pointer whitespace-nowrap"
+            data-i18n="copyBtn"
           >
             Copiază
           </button>
@@ -306,13 +317,13 @@
   <footer class="border-t border-borderdark bg-slatebg py-8 sm:py-10">
     <div class="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-4 text-center text-sm text-slate-400 sm:flex-row sm:px-6 sm:text-left">
       <div>
-        <span class="font-bold text-white">Garanții &amp; Alerte</span> — <span>Aplicație Android pentru evidența garanțiilor și termenelor limită.</span>
+        <span class="font-bold text-white" data-i18n="footerBrand">Garanții &amp; Alerte</span> — <span data-i18n="footerText">Aplicație Android pentru evidența garanțiilor și termenelor limită.</span>
       </div>
       <div class="flex flex-wrap items-center justify-center gap-5 sm:gap-6">
-        <a href="#functii" class="hover:text-white transition">Funcții</a>
-        <a href="#preturi" class="hover:text-white transition">Prețuri</a>
-        <a href="#activare" class="hover:text-white transition">Validator</a>
-        <a href="https://garantii-alerte-ultim.agerge2006.workers.dev/" target="_blank" rel="noopener noreferrer" class="hover:text-white transition">Web</a>
+        <a href="#functii" class="hover:text-white transition" data-i18n="navFeatures">Funcții</a>
+        <a href="#preturi" class="hover:text-white transition" data-i18n="footerPricing">Prețuri</a>
+        <a href="#activare" class="hover:text-white transition" data-i18n="footerValidator">Validator</a>
+        <a href="https://garantii-alerte-ultim.agerge2006.workers.dev/" target="_blank" rel="noopener noreferrer" class="hover:text-white transition" data-i18n="navWeb">Web</a>
       </div>
     </div>
   </footer>
@@ -321,11 +332,216 @@
     const APK_DOWNLOAD_URL = "https://github.com/agerge2006-afk/garantii-alerte-ultim/releases/download/v1.1.0/app-debug.apk";
     const STRIPE_PAYMENT_LINK = "https://buy.stripe.com/00w7sN861aUb8n4aDK0oM00";
     const PRO_WORKER_URL = "https://garantii-pro-worker.agerge2006.workers.dev";
+    const LANG_STORAGE_KEY = "garantii_site_lang";
     const PRO_REF_STORAGE_KEY = "garantii_pro_ref";
     const PRO_CODE_STORAGE_KEY = "garantii_pro_activated_code";
 
-    const CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+    const I18N = {
+      ro: {
+        pageTitle: "Garanții & Alerte — Nu mai pierde nicio garanție sau termen limită",
+        navFeatures: "Funcții",
+        navPricing: "Gratuit vs. PRO",
+        navActivate: "Activare & Test",
+        navWeb: "Web",
+        navGetPro: "Ia PRO",
+        heroBadge: "Android • Date locale • Fără cont",
+        heroTitle: "Nu mai pierde nicio garanție sau termen limită.",
+        heroSubtitle: "Ține evidența tuturor garanțiilor, bonurilor, facturilor și abonamentelor într-un singur loc pe telefonul tău Android. Primești alerte înainte să expire, rapid și fără bătăi de cap.",
+        downloadApkBtn: "⬇️ Descarcă APK (Android)",
+        unlockProBtn: "⚡ Deblochează PRO — 19,99 RON",
+        stat1Title: "100% Local",
+        stat1Sub: "Control deplin pe telefon",
+        stat2Title: "19,99 RON",
+        stat2Sub: "Plată unică PRO",
+        stat3Sub: "Activare instantă",
+        mockupLabel: "Panou rapid",
+        mockupAppName: "Garanții & Alerte",
+        badgeFree: "GRATUIT",
+        badgePro: "PRO ACTIV",
+        mockItem1Title: 'Laptop Ultrabook 14"',
+        mockItem1Meta: "Garanție 24 luni • Expiră în 18 zile",
+        mockBadgeAlert: "Alertă",
+        mockItem2Title: "Espressor Automat",
+        mockItem2Meta: "Garanție 36 luni • Activă",
+        mockItem3Title: "Poliță / Revizie / Bon",
+        mockItem3Meta: "Memento automat înainte de termen",
+        mockBadgeTerm: "Termen",
+        mockupFooter: "Previzualizare mobilă • Cod testat:",
+        featKicker: "Funcționalități cheie",
+        featTitle: "Totul organizat, fără foi de hârtie rătăcite",
+        featSubtitle: "Creat pentru utilizare rapidă zi de zi, cu accent pe claritate, alerte la timp și simplitate.",
+        feat1Title: "Alerte înainte de expirare",
+        feat1Desc: "Afli din timp când se apropie finalul unei garanții sau al unui termen limită, ca să poți reacționa înainte să fie prea târziu.",
+        feat2Title: "Evidență clară a produselor",
+        feat2Desc: "Notezi data achiziției, durata garanției, magazinul și detaliile importante într-o listă curată și ușor de parcurs.",
+        feat3Title: "Activare PRO instantă",
+        feat3Desc: "Introduci codul de forma PRO-XXXX-XXXX direct în aplicație pentru a debloca funcțiile PRO.",
+        priceKicker: "Planuri transparente",
+        priceTitle: "Comparator Gratuit vs. PRO",
+        priceSubtitle: "Începi gratuit pe Android, iar când vrei capacitate extinsă treci la PRO cu o singură plată.",
+        freeTitle: "Gratuit",
+        freePrice: "0 RON",
+        freePeriod: "pentru început",
+        freeDesc: "Ideal pentru a testa aplicația și a-ți organiza primele garanții.",
+        freeB1: "Evidență de bază a garanțiilor și alertelor",
+        freeB2: "Interfață rapidă pe Android",
+        freeB3: "Fără abonament lunar recurent",
+        freeBtn: "Descarcă versiunea gratuită",
+        proBadge: "Plată unică",
+        proPrice: "19,99 RON",
+        proPeriod: "o singură dată",
+        proDesc: "Deblocare completă prin cod de licență PRO-XXXX-XXXX.",
+        proB1: "Tot ce include varianta Gratuită",
+        proB2: "Deblocare extinsă pentru garanții și alerte",
+        proB3: "Cod de activare PRO-XXXX-XXXX validat local",
+        proBtn: "Cumpără PRO — 19,99 RON",
+        valKicker: "🧪 Verificare & Generator Local",
+        valTitle: "Testează coduri PRO-XXXX-XXXX",
+        valDesc: "Validarea locală verifică formatul PRO-XXXX-XXXX și regula sumei ASCII a celor 8 caractere (sum % 7 === 0).",
+        valBtn: "Validează cod",
+        genBtn: "Generează cod test",
+        copyBtn: "Copiază",
+        copiedBtn: "Copiat ✓",
+        footerBrand: "Garanții & Alerte",
+        footerText: "Aplicație Android pentru evidența garanțiilor și termenelor limită.",
+        footerPricing: "Prețuri",
+        footerValidator: "Validator",
+        errFormat: "Format invalid. Folosește modelul PRO-XXXX-XXXX (8 caractere alfanumerice).",
+        errSum: (sum, rem) => `Suma ASCII este ${sum}, iar ${sum} % 7 = ${rem} (trebuie să fie 0).`,
+        okCode: (sum) => `Cod valid! Suma ASCII (${sum}) este divizibilă cu 7.`,
+        apkMissing: "Linkul APK nu este setat.",
+        stripeMissing: "Linkul Stripe Payment Link nu este setat."
+      },
+      en: {
+        pageTitle: "Warranties & Alerts — Never miss a warranty or deadline",
+        navFeatures: "Features",
+        navPricing: "Free vs. PRO",
+        navActivate: "Activate & Test",
+        navWeb: "Web",
+        navGetPro: "Get PRO",
+        heroBadge: "Android • Local data • No account",
+        heroTitle: "Never miss a warranty or deadline again.",
+        heroSubtitle: "Keep track of all your warranties, receipts, invoices, and subscriptions in one place on your Android phone. Get reminders before they expire, fast and hassle-free.",
+        downloadApkBtn: "⬇️ Download APK (Android)",
+        unlockProBtn: "⚡ Unlock PRO — 19.99 RON",
+        stat1Title: "100% Local",
+        stat1Sub: "Full control on your phone",
+        stat2Title: "19.99 RON",
+        stat2Sub: "One-time PRO payment",
+        stat3Sub: "Instant activation",
+        mockupLabel: "Quick view",
+        mockupAppName: "Warranties & Alerts",
+        badgeFree: "FREE",
+        badgePro: "PRO ACTIVE",
+        mockItem1Title: 'Laptop Ultrabook 14"',
+        mockItem1Meta: "24-month warranty • Expires in 18 days",
+        mockBadgeAlert: "Alert",
+        mockItem2Title: "Automatic Espresso Machine",
+        mockItem2Meta: "36-month warranty • Active",
+        mockItem3Title: "Policy / Service / Receipt",
+        mockItem3Meta: "Automatic reminder before due date",
+        mockBadgeTerm: "Deadline",
+        mockupFooter: "Mobile preview • Tested code:",
+        featKicker: "Key features",
+        featTitle: "Everything organized, no lost paper slips",
+        featSubtitle: "Built for fast everyday use with focus on clarity, timely alerts, and simplicity.",
+        feat1Title: "Alerts before expiration",
+        feat1Desc: "Know in advance when a warranty or deadline is approaching so you can act before it is too late.",
+        feat2Title: "Clear item tracking",
+        feat2Desc: "Record purchase date, warranty duration, store, and key details in a clean, easy-to-scan list.",
+        feat3Title: "Instant PRO activation",
+        feat3Desc: "Enter a PRO-XXXX-XXXX code directly in the app to unlock PRO features.",
+        priceKicker: "Transparent plans",
+        priceTitle: "Free vs. PRO Comparison",
+        priceSubtitle: "Start free on Android, and upgrade to PRO with a single payment when you want extended capacity.",
+        freeTitle: "Free",
+        freePrice: "0 RON",
+        freePeriod: "to get started",
+        freeDesc: "Ideal for trying the app and organizing your first warranties.",
+        freeB1: "Basic warranty and alert tracking",
+        freeB2: "Fast Android interface",
+        freeB3: "No recurring monthly subscription",
+        freeBtn: "Download free version",
+        proBadge: "One-time",
+        proPrice: "19.99 RON",
+        proPeriod: "one-time payment",
+        proDesc: "Full unlock via a PRO-XXXX-XXXX license code.",
+        proB1: "Everything in the Free plan",
+        proB2: "Extended capacity for warranties and alerts",
+        proB3: "Locally validated PRO-XXXX-XXXX activation code",
+        proBtn: "Buy PRO — 19.99 RON",
+        valKicker: "🧪 Local Checker & Generator",
+        valTitle: "Test PRO-XXXX-XXXX codes",
+        valDesc: "Local validation checks the PRO-XXXX-XXXX format and the ASCII sum rule of the 8 characters (sum % 7 === 0).",
+        valBtn: "Validate code",
+        genBtn: "Generate test code",
+        copyBtn: "Copy",
+        copiedBtn: "Copied ✓",
+        footerBrand: "Warranties & Alerts",
+        footerText: "Android app for tracking warranties and deadlines.",
+        footerPricing: "Pricing",
+        footerValidator: "Validator",
+        errFormat: "Invalid format. Use PRO-XXXX-XXXX (8 alphanumeric characters).",
+        errSum: (sum, rem) => `ASCII sum is ${sum}, and ${sum} % 7 = ${rem} (must be 0).`,
+        okCode: (sum) => `Valid code! ASCII sum (${sum}) is divisible by 7.`,
+        apkMissing: "APK download link is not set.",
+        stripeMissing: "Stripe Payment Link is not set."
+      }
+    };
+
+    let currentLang = localStorage.getItem(LANG_STORAGE_KEY) === "en" ? "en" : "ro";
     let lastValidationState = null;
+
+    function tr() {
+      return I18N[currentLang] || I18N.ro;
+    }
+
+    function updateTopLangButtons() {
+      const roBtn = document.getElementById("top-lang-ro");
+      const enBtn = document.getElementById("top-lang-en");
+      if (!roBtn || !enBtn) return;
+
+      if (currentLang === "en") {
+        enBtn.className = "rounded-md px-1 py-0.5 text-[9px] font-bold text-slate-950 bg-amberacc transition whitespace-nowrap shrink-0 sm:px-2 sm:py-1 sm:text-xs";
+        roBtn.className = "rounded-md px-1 py-0.5 text-[9px] font-bold text-slate-300 hover:text-white transition whitespace-nowrap shrink-0 sm:px-2 sm:py-1 sm:text-xs";
+      } else {
+        roBtn.className = "rounded-md px-1 py-0.5 text-[9px] font-bold text-slate-950 bg-amberacc transition whitespace-nowrap shrink-0 sm:px-2 sm:py-1 sm:text-xs";
+        enBtn.className = "rounded-md px-1 py-0.5 text-[9px] font-bold text-slate-300 hover:text-white transition whitespace-nowrap shrink-0 sm:px-2 sm:py-1 sm:text-xs";
+      }
+    }
+
+    function setLanguage(lang) {
+      currentLang = lang === "en" ? "en" : "ro";
+      localStorage.setItem(LANG_STORAGE_KEY, currentLang);
+      applySiteLanguage();
+    }
+
+    function applySiteLanguage() {
+      const dict = tr();
+      document.documentElement.lang = currentLang;
+      document.title = dict.pageTitle;
+
+      updateTopLangButtons();
+
+      document.querySelectorAll("[data-i18n]").forEach((el) => {
+        const key = el.getAttribute("data-i18n");
+        if (typeof dict[key] === "string") {
+          el.textContent = dict[key];
+        }
+      });
+
+      const box = document.getElementById("validation-result");
+      const badge = document.getElementById("mockup-badge");
+      if (box && box.classList.contains("hidden") && badge) {
+        badge.textContent = dict.badgeFree;
+      } else if (lastValidationState !== null) {
+        const code = document.getElementById("code-input").value.trim().toUpperCase();
+        const res = isValidProCode(code);
+        showResult(res.valid, res.reason);
+      }
+    }
+
+    const CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 
     function asciiSum8(code) {
       const match = /^PRO-([A-Z0-9]{4})-([A-Z0-9]{4})$/.exec(code.trim().toUpperCase());
@@ -339,22 +555,23 @@
     }
 
     function isValidProCode(code) {
+      const dict = tr();
       const parsed = asciiSum8(code);
       if (!parsed) {
         return {
           valid: false,
-          reason: "Format invalid. Folosește modelul PRO-XXXX-XXXX (8 caractere alfanumerice)."
+          reason: dict.errFormat
         };
       }
       if (parsed.sum % 7 !== 0) {
         return {
           valid: false,
-          reason: `Suma ASCII este ${parsed.sum}, iar ${parsed.sum} % 7 = ${parsed.sum % 7} (trebuie să fie 0).`
+          reason: dict.errSum(parsed.sum, parsed.sum % 7)
         };
       }
       return {
         valid: true,
-        reason: `Cod valid! Suma ASCII (${parsed.sum}) este divizibilă cu 7.`
+        reason: dict.okCode(parsed.sum)
       };
     }
 
@@ -380,6 +597,7 @@
     }
 
     function showResult(isOk, message) {
+      const dict = tr();
       const box = document.getElementById("validation-result");
       const badge = document.getElementById("mockup-badge");
       lastValidationState = isOk;
@@ -396,11 +614,11 @@
 
       if (isOk) {
         box.classList.add("border-emeraldacc/40", "bg-emeraldacc/10", "text-emerald-300");
-        badge.textContent = "PRO ACTIV";
+        badge.textContent = dict.badgePro;
         badge.className = "shrink-0 whitespace-nowrap rounded-full bg-emeraldacc/15 px-3 py-1 text-xs font-bold text-emeraldacc border border-emeraldacc/30";
       } else {
         box.classList.add("border-rose-500/40", "bg-rose-500/10", "text-rose-300");
-        badge.textContent = "GRATUIT";
+        badge.textContent = dict.badgeFree;
         badge.className = "shrink-0 whitespace-nowrap rounded-full bg-slate-800 px-3 py-1 text-xs font-semibold text-slate-300 border border-slate-700";
       }
 
@@ -408,6 +626,7 @@
     }
 
     function handleCodeInput(inputEl) {
+      const dict = tr();
       inputEl.value = inputEl.value.toUpperCase();
       const code = inputEl.value.trim();
       document.getElementById("mockup-code").textContent = code || "—";
@@ -417,7 +636,7 @@
         const box = document.getElementById("validation-result");
         const badge = document.getElementById("mockup-badge");
         box.classList.add("hidden");
-        badge.textContent = "GRATUIT";
+        badge.textContent = dict.badgeFree;
         badge.className = "shrink-0 whitespace-nowrap rounded-full bg-slate-800 px-3 py-1 text-xs font-semibold text-slate-300 border border-slate-700";
       }
     }
@@ -443,6 +662,7 @@
     }
 
     async function copyCurrentCode() {
+      const dict = tr();
       const input = document.getElementById("code-input");
       const btn = document.getElementById("copy-code-btn");
       const code = input.value.trim().toUpperCase();
@@ -450,9 +670,9 @@
 
       try {
         await navigator.clipboard.writeText(code);
-        btn.textContent = "Copiat ✓";
+        btn.textContent = dict.copiedBtn;
         setTimeout(() => {
-          btn.textContent = "Copiază";
+          btn.textContent = tr().copyBtn;
         }, 1500);
       } catch {
         input.select();
@@ -486,7 +706,7 @@
     function handleApkClick(event) {
       if (!APK_DOWNLOAD_URL) {
         event.preventDefault();
-        alert("Linkul APK nu este setat.");
+        alert(tr().apkMissing);
         return;
       }
       event.preventDefault();
@@ -499,7 +719,7 @@
           event.preventDefault();
           const target = document.getElementById("preturi");
           if (target) target.scrollIntoView({ behavior: "smooth" });
-          alert("Linkul Stripe Payment Link nu este setat.");
+          alert(tr().stripeMissing);
         }
         return;
       }
@@ -526,7 +746,7 @@
       if (STRIPE_PAYMENT_LINK && STRIPE_PAYMENT_LINK !== "STRIPE_PAYMENT_LINK_PLACEHOLDER") {
         window.open(STRIPE_PAYMENT_LINK, "_blank", "noopener,noreferrer");
       } else {
-        alert("Linkul Stripe Payment Link nu este setat.");
+        alert(tr().stripeMissing);
       }
     }
 
@@ -570,6 +790,8 @@
     if (pricingBtn && STRIPE_PAYMENT_LINK) {
       pricingBtn.href = STRIPE_PAYMENT_LINK;
     }
+
+    applySiteLanguage();
 
     (function initProAutoFlow() {
       const savedCode = localStorage.getItem(PRO_CODE_STORAGE_KEY);
