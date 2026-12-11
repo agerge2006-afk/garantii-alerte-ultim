@@ -17,12 +17,12 @@ import org.json.JSONObject;
 
 public class MainActivity extends AppCompatActivity {
 
-    private static final String SITE_SETTINGS_URL =
-            "https://garantii-site.agerge2006.workers.dev/#setari";
-    private static final String SITE_HOST =
+    private static final String TARGET_WEB_URL =
+            "https://garantii-alerte-ultim.agerge2006.workers.dev/";
+    private static final String TARGET_WEB_HOST =
+            "garantii-alerte-ultim.agerge2006.workers.dev";
+    private static final String OLD_SITE_HOST =
             "garantii-site.agerge2006.workers.dev";
-    private static final String START_URL =
-            "file:///android_asset/index.html";
 
     private WebView webView;
 
@@ -43,12 +43,24 @@ public class MainActivity extends AppCompatActivity {
         webView.addJavascriptInterface(new WebAppInterface(), "AndroidBridge");
 
         webView.setWebViewClient(new WebViewClient() {
+            private String normalizeUrl(String rawUrl) {
+                if (rawUrl == null) return null;
+                if (rawUrl.contains(OLD_SITE_HOST)) {
+                    return TARGET_WEB_URL;
+                }
+                return rawUrl;
+            }
+
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 Uri uri = request.getUrl();
-                if (uri != null && SITE_HOST.equalsIgnoreCase(uri.getHost())) {
-                    openExternalUrl(uri.toString());
-                    return true;
+                if (uri != null) {
+                    String host = uri.getHost();
+                    String full = uri.toString();
+                    if (TARGET_WEB_HOST.equalsIgnoreCase(host) || OLD_SITE_HOST.equalsIgnoreCase(host) || full.contains(OLD_SITE_HOST)) {
+                        openExternalUrl(normalizeUrl(full));
+                        return true;
+                    }
                 }
                 return false;
             }
@@ -56,8 +68,8 @@ public class MainActivity extends AppCompatActivity {
             @Override
             @SuppressWarnings("deprecation")
             public boolean shouldOverrideUrlLoading(WebView view, String url) {
-                if (url != null && url.contains(SITE_HOST)) {
-                    openExternalUrl(url);
+                if (url != null && (url.contains(TARGET_WEB_HOST) || url.contains(OLD_SITE_HOST))) {
+                    openExternalUrl(normalizeUrl(url));
                     return true;
                 }
                 return false;
@@ -74,19 +86,19 @@ public class MainActivity extends AppCompatActivity {
                         "    width: 100% !important;" +
                         "    max-width: 100vw !important;" +
                         "    box-sizing: border-box !important;" +
-                        "    padding-left: 6px !important;" +
-                        "    padding-right: 10px !important;" +
-                        "    gap: 3px !important;" +
+                        "    padding-left: 4px !important;" +
+                        "    padding-right: 6px !important;" +
+                        "    gap: 2px !important;" +
                         "    overflow: visible !important;" +
                         "  }" +
                         "  header a, header button, nav a, nav button, .header a, .header button {" +
-                        "    padding: 4px 6px !important;" +
-                        "    font-size: 10px !important;" +
+                        "    padding: 3px 4px !important;" +
+                        "    font-size: 9px !important;" +
                         "    white-space: nowrap !important;" +
                         "    flex-shrink: 0 !important;" +
                         "  }" +
                         "  header span, header div, .header span, .header div {" +
-                        "    font-size: 11px !important;" +
+                        "    font-size: 10px !important;" +
                         "    line-height: 1.15 !important;" +
                         "    white-space: normal !important;" +
                         "    overflow: visible !important;" +
@@ -107,39 +119,38 @@ public class MainActivity extends AppCompatActivity {
 
                 String js =
                         "(function() {" +
-                        "  function renameSettingsToWeb() {" +
-                        "    var candidates = document.querySelectorAll('a, button, span, div');" +
-                        "    for (var i = 0; i < candidates.length; i++) {" +
-                        "      var el = candidates[i];" +
-                        "      if (el.children && el.children.length > 0) continue;" +
-                        "      var raw = (el.textContent || '').trim();" +
-                        "      var low = raw.toLowerCase();" +
-                        "      if (low === 'setări' || low === 'setari' || low === 'settings') {" +
-                        "        el.setAttribute('data-was-settings', '1');" +
-                        "        el.textContent = 'Web';" +
+                        "  var targetUrl = " + JSONObject.quote(TARGET_WEB_URL) + ";" +
+                        "  var oldHost = " + JSONObject.quote(OLD_SITE_HOST) + ";" +
+                        "  function patchWebLinks() {" +
+                        "    var allLinks = document.querySelectorAll('a[href]');" +
+                        "    for (var k = 0; k < allLinks.length; k++) {" +
+                        "      var h = allLinks[k].getAttribute('href') || '';" +
+                        "      if (h.indexOf(oldHost) !== -1 || h.indexOf('#setari') !== -1 || h.indexOf('#settings') !== -1) {" +
+                        "        allLinks[k].setAttribute('href', targetUrl);" +
                         "      }" +
                         "    }" +
                         "  }" +
-                        "  renameSettingsToWeb();" +
-                        "  if (window.__garantiiSettingsHookInstalled) return;" +
-                        "  window.__garantiiSettingsHookInstalled = true;" +
-                        "  function triggerSiteSettings() {" +
+                        "  patchWebLinks();" +
+                        "  if (window.__garantiiUltimWebHook) return;" +
+                        "  window.__garantiiUltimWebHook = true;" +
+                        "  function openUltimWeb() {" +
                         "    if (window.AndroidBridge && window.AndroidBridge.openSiteSettings) {" +
                         "      window.AndroidBridge.openSiteSettings();" +
+                        "    } else if (window.AndroidBridge && window.AndroidBridge.openExternalLink) {" +
+                        "      window.AndroidBridge.openExternalLink(targetUrl);" +
                         "    } else {" +
-                        "      window.location.href = '" + SITE_SETTINGS_URL + "';" +
+                        "      window.open(targetUrl, '_blank', 'noopener,noreferrer');" +
                         "    }" +
                         "  }" +
-                        "  function isSettingsTarget(el) {" +
+                        "  function isWebActionTarget(el) {" +
                         "    var cur = el;" +
                         "    for (var i = 0; i < 4 && cur && cur !== document.body; i++) {" +
                         "      var txt = (cur.innerText || cur.textContent || '').trim().toLowerCase();" +
                         "      var href = (cur.getAttribute && cur.getAttribute('href') || '').toLowerCase();" +
                         "      var id = (cur.id || '').toLowerCase();" +
-                        "      var wasSettings = cur.getAttribute && cur.getAttribute('data-was-settings') === '1';" +
-                        "      if (wasSettings || txt === 'web' || txt === 'setări' || txt === 'setari' || txt === 'settings' || " +
-                        "          href.indexOf('#setari') !== -1 || href.indexOf('#settings') !== -1 || " +
-                        "          id.indexOf('setari') !== -1) {" +
+                        "      if (txt === 'web' || txt === 'setări' || txt === 'setari' || txt === 'settings' || " +
+                        "          href.indexOf(oldHost) !== -1 || href.indexOf('#setari') !== -1 || " +
+                        "          href.indexOf('#settings') !== -1 || id.indexOf('setari') !== -1) {" +
                         "        return true;" +
                         "      }" +
                         "      cur = cur.parentElement;" +
@@ -147,21 +158,16 @@ public class MainActivity extends AppCompatActivity {
                         "    return false;" +
                         "  }" +
                         "  window.addEventListener('click', function(e) {" +
-                        "    if (isSettingsTarget(e.target)) {" +
+                        "    if (isWebActionTarget(e.target)) {" +
                         "      e.preventDefault();" +
                         "      e.stopPropagation();" +
                         "      if (e.stopImmediatePropagation) e.stopImmediatePropagation();" +
-                        "      triggerSiteSettings();" +
+                        "      openUltimWeb();" +
                         "      return false;" +
                         "    }" +
                         "  }, true);" +
                         "  var obs = new MutationObserver(function() {" +
-                        "    renameSettingsToWeb();" +
-                        "    var links = document.querySelectorAll('a[href*=\"#setari\"], a[href*=\"#settings\"]');" +
-                        "    for (var j = 0; j < links.length; j++) {" +
-                        "      links[j].setAttribute('data-orig-href', links[j].getAttribute('href'));" +
-                        "      links[j].removeAttribute('href');" +
-                        "    }" +
+                        "    patchWebLinks();" +
                         "  });" +
                         "  if (document.body) {" +
                         "    obs.observe(document.body, { childList: true, subtree: true });" +
@@ -173,7 +179,7 @@ public class MainActivity extends AppCompatActivity {
             }
         });
 
-        webView.loadUrl(START_URL);
+        webView.loadUrl("file:///android_asset/index.html");
 
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override
@@ -188,7 +194,8 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void openExternalUrl(String url) {
-        Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
+        String finalUrl = (url == null || url.contains(OLD_SITE_HOST)) ? TARGET_WEB_URL : url;
+        Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(finalUrl));
         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         startActivity(intent);
     }
@@ -196,13 +203,14 @@ public class MainActivity extends AppCompatActivity {
     public class WebAppInterface {
         @JavascriptInterface
         public void openSiteSettings() {
-            runOnUiThread(() -> openExternalUrl(SITE_SETTINGS_URL));
+            runOnUiThread(() -> openExternalUrl(TARGET_WEB_URL));
         }
 
         @JavascriptInterface
         public void openExternalLink(String url) {
-            if (url != null && (url.startsWith("https://") || url.startsWith("http://"))) {
-                runOnUiThread(() -> openExternalUrl(url));
+            String clean = (url == null || url.contains(OLD_SITE_HOST)) ? TARGET_WEB_URL : url;
+            if (clean.startsWith("https://") || clean.startsWith("http://")) {
+                runOnUiThread(() -> openExternalUrl(clean));
             }
         }
     }
