@@ -1,1 +1,19 @@
-[]
+[
+  {
+    "id": "g-001",
+    "produs": "Laptop Lenovo ThinkPad",
+    "magazin": "eMAG",
+    "dataCumparare": "2025-01-10",
+    "dataExpirare": "2027-01-10",
+    "observatii": "Garanție 24 luni"
+  },
+  {
+    "id": "g-002",
+    "produs": "Frigider Bosch",
+    "magazin": "Altex",
+    "dataCumparare": "2024-12-20",
+    "dataExpirare": "2026-12-20",
+    "observatii": "Verifică certificatul"
+  }
+]
+
