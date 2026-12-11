@@ -1,1 +1,291 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Evidență Garanții — Ultim</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --bad: #ef4444;
+      --border: #334155;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0;
+      padding: 16px;
+      background: var(--bg);
+      color: var(--text);
+    }
+    .wrap { max-width: 760px; margin: 0 auto; }
+    h1 { font-size: 1.4rem; margin: 0 0 6px; }
+    .sub { color: var(--muted); font-size: 0.9rem; margin-bottom: 16px; }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .stat {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      text-align: center;
+    }
+    .stat .num { font-size: 1.4rem; font-weight: 700; }
+    .stat .lbl { font-size: 0.8rem; color: var(--muted); }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    @media (max-width: 560px) { .row { grid-template-columns: 1fr; } }
+    input {
+      width: 100%;
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+    }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    button, .file-label {
+      padding: 9px 13px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #0ea5e9;
+      color: #06131e;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+    button.sec, .file-label.sec {
+      background: var(--bg);
+      color: var(--text);
+    }
+    button.del {
+      background: transparent;
+      color: var(--bad);
+      border-color: var(--bad);
+      padding: 6px 10px;
+    }
+    .item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      margin-bottom: 10px;
+    }
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      margin-top: 4px;
+    }
+    .ok { background: rgba(34,197,94,.15); color: var(--ok); }
+    .warn { background: rgba(245,158,11,.15); color: var(--warn); }
+    .bad { background: rgba(239,68,68,.15); color: var(--bad); }
+    #status { font-size: 0.85rem; color: var(--muted); margin-top: 8px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Evidență Garanții</h1>
+    <div class="sub">Repository: garantii-alerte-ultim · Sursă: JSON local / repo</div>
+
+    <div class="stats">
+      <div class="stat"><div class="num" id="c-active">0</div><div class="lbl">Active</div></div>
+      <div class="stat"><div class="num" id="c-soon">0</div><div class="lbl">Expiră ≤ 14 zile</div></div>
+      <div class="stat"><div class="num" id="c-exp">0</div><div class="lbl">Expirate</div></div>
+    </div>
+
+    <form class="card" id="add-form">
+      <div class="row">
+        <input type="text" id="produs" placeholder="Produs (ex: Televizor LG)" required />
+        <input type="date" id="dataExpirare" required />
+      </div>
+      <div class="row">
+        <input type="text" id="magazin" placeholder="Magazin (opțional)" />
+        <input type="text" id="observatii" placeholder="Observații (opțional)" />
+      </div>
+      <div class="actions">
+        <button type="submit">Adaugă garanție</button>
+        <button type="button" class="sec" id="btn-reload">Reîncarcă JSON</button>
+        <button type="button" class="sec" id="btn-export">Descarcă JSON</button>
+        <label class="file-label sec">
+          Importă JSON
+          <input type="file" id="file-import" accept="application/json" hidden />
+        </label>
+      </div>
+      <div id="status"></div>
+    </form>
+
+    <div id="list"></div>
+  </div>
+
+  <script>
+    const DATA_FILE = './garantii.json';
+    const STORAGE_KEY = 'ultim_garantii_items_v1';
+    let items = [];
+
+    function setStatus(msg) {
+      document.getElementById('status').textContent = msg;
+    }
+
+    function daysUntil(dateStr) {
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const target = new Date(dateStr + 'T00:00:00');
+      return Math.round((target - today) / 86400000);
+    }
+
+    function render() {
+      const listEl = document.getElementById('list');
+      listEl.innerHTML = '';
+
+      let active = 0, soon = 0, exp = 0;
+
+      items.forEach((item, idx) => {
+        const d = daysUntil(item.dataExpirare);
+        let badgeClass = 'ok', badgeText = `Activă (${d} zile)`;
+        if (Number.isNaN(d)) {
+          badgeClass = 'warn'; badgeText = 'Dată invalidă';
+        } else if (d < 0) {
+          exp++; badgeClass = 'bad'; badgeText = `Expirată de ${Math.abs(d)} zile`;
+        } else if (d <= 14) {
+          active++; soon++; badgeClass = 'warn'; badgeText = d === 0 ? 'Expiră azi' : `Expiră în ${d} zile`;
+        } else {
+          active++;
+        }
+
+        const div = document.createElement('div');
+        div.className = 'item';
+        div.innerHTML = `
+          <div>
+            <div><strong>${escapeHtml(item.produs)}</strong></div>
+            <div class="sub" style="margin:2px 0 0;">
+              Expiră: ${escapeHtml(item.dataExpirare)}
+              ${item.magazin ? ' · ' + escapeHtml(item.magazin) : ''}
+              ${item.observatii ? ' · ' + escapeHtml(item.observatii) : ''}
+            </div>
+            <span class="badge ${badgeClass}">${badgeText}</span>
+          </div>
+          <button type="button" class="del" onclick="removeItem(${idx})">Șterge</button>
+        `;
+        listEl.appendChild(div);
+      });
+
+      document.getElementById('c-active').textContent = active;
+      document.getElementById('c-soon').textContent = soon;
+      document.getElementById('c-exp').textContent = exp;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, s => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[s]));
+    }
+
+    window.removeItem = function(idx) {
+      items.splice(idx, 1);
+      render();
+      setStatus('Garanție ștearsă local. Apasă "Descarcă JSON" pentru a salva fișierul.');
+    };
+
+    async function loadFromRepo() {
+      try {
+        const res = await fetch(DATA_FILE + '?t=' + Date.now());
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        items = Array.isArray(data) ? data : (data.garantii || []);
+        render();
+        setStatus('Încărcat din ' + DATA_FILE + ' (' + items.length + ' intrări).');
+      } catch (err) {
+        const cached = localStorage.getItem(STORAGE_KEY);
+        if (cached) {
+          items = JSON.parse(cached);
+          render();
+          setStatus('Fallback pe cache local (' + err.message + ').');
+        } else {
+          items = [];
+          render();
+          setStatus('Nu s-a putut încărca JSON-ul (' + err.message + ').');
+        }
+      }
+    }
+
+    document.getElementById('add-form').addEventListener('submit', e => {
+      e.preventDefault();
+      const produs = document.getElementById('produs').value.trim();
+      const dataExpirare = document.getElementById('dataExpirare').value;
+      const magazin = document.getElementById('magazin').value.trim();
+      const observatii = document.getElementById('observatii').value.trim();
+      if (!produs || !dataExpirare) return;
+
+      items.push({
+        id: 'g-' + Date.now(),
+        produs,
+        magazin,
+        dataExpirare,
+        observatii
+      });
+      e.target.reset();
+      render();
+      setStatus('Garanție adăugată local. Apasă "Descarcă JSON" pentru a exporta fișierul.');
+    });
+
+    document.getElementById('btn-reload').addEventListener('click', loadFromRepo);
+
+    document.getElementById('btn-export').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(items, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'garantii.json';
+      a.click();
+      URL.revokeObjectURL(url);
+      setStatus('Fișierul garantii.json a fost descărcat.');
+    });
+
+    document.getElementById('file-import').addEventListener('change', async e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      try {
+        const text = await file.text();
+        const parsed = JSON.parse(text);
+        items = Array.isArray(parsed) ? parsed : (parsed.garantii || []);
+        render();
+        setStatus('Importat ' + file.name + ' (' + items.length + ' intrări).');
+      } catch (err) {
+        setStatus('Eroare la import JSON: ' + err.message);
+      }
+      e.target.value = '';
+    });
+
+    loadFromRepo();
+  </script>
+</body>
+</html>
 
