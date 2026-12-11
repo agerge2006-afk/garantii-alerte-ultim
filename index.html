@@ -3,289 +3,290 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Evidență Garanții — Ultim</title>
+  <title>Garanții &amp; Alerte</title>
   <style>
     :root {
-      --bg: #0f172a;
-      --card: #1e293b;
+      --bg: #070b14;
+      --surface: #0e1525;
+      --surface-2: #141e33;
+      --border: #1e2b45;
       --text: #f8fafc;
       --muted: #94a3b8;
-      --accent: #38bdf8;
-      --ok: #22c55e;
-      --warn: #f59e0b;
-      --bad: #ef4444;
-      --border: #334155;
+      --green: #16a34a;
+      --green-hover: #15803d;
+      --amber: #f59e0b;
+      --amber-hover: #d97706;
+      --pill-bg: #07261c;
+      --pill-border: #0f5132;
+      --pill-text: #34d399;
     }
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body {
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    html, body {
       margin: 0;
-      padding: 16px;
+      padding: 0;
       background: var(--bg);
       color: var(--text);
+      min-height: 100vh;
     }
-    .wrap { max-width: 760px; margin: 0 auto; }
-    h1 { font-size: 1.4rem; margin: 0 0 6px; }
-    .sub { color: var(--muted); font-size: 0.9rem; margin-bottom: 16px; }
-    .stats {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-      margin-bottom: 16px;
-    }
-    .stat {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px;
-      text-align: center;
-    }
-    .stat .num { font-size: 1.4rem; font-weight: 700; }
-    .stat .lbl { font-size: 0.8rem; color: var(--muted); }
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px;
-      margin-bottom: 14px;
-    }
-    .row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-bottom: 10px;
-    }
-    @media (max-width: 560px) { .row { grid-template-columns: 1fr; } }
-    input {
-      width: 100%;
-      padding: 10px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: var(--bg);
-      color: var(--text);
-    }
-    .actions { display: flex; flex-wrap: wrap; gap: 8px; }
-    button, .file-label {
-      padding: 9px 13px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: #0ea5e9;
-      color: #06131e;
-      font-weight: 600;
-      cursor: pointer;
-      font-size: 0.9rem;
-    }
-    button.sec, .file-label.sec {
-      background: var(--bg);
-      color: var(--text);
-    }
-    button.del {
-      background: transparent;
-      color: var(--bad);
-      border-color: var(--bad);
-      padding: 6px 10px;
-    }
-    .item {
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
       display: flex;
+      align-items: center;
       justify-content: space-between;
+      gap: 10px;
+      padding: 12px 16px;
+      background: rgba(11, 17, 30, 0.95);
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(8px);
+    }
+    .brand {
+      display: flex;
       align-items: center;
       gap: 10px;
-      padding: 12px;
+      text-decoration: none;
+      color: var(--text);
+      font-weight: 700;
+      font-size: 1rem;
+      white-space: nowrap;
+    }
+    .brand-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      display: grid;
+      place-items: center;
+      color: #60a5fa;
+      font-size: 0.95rem;
+    }
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .nav-btn {
+      padding: 7px 12px;
       border-radius: 10px;
       border: 1px solid var(--border);
-      background: var(--bg);
-      margin-bottom: 10px;
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
     }
-    .badge {
-      display: inline-block;
-      padding: 3px 8px;
-      border-radius: 999px;
-      font-size: 0.75rem;
+    .nav-btn.pro {
+      background: var(--amber);
+      border-color: var(--amber);
+      color: #111827;
       font-weight: 700;
-      margin-top: 4px;
     }
-    .ok { background: rgba(34,197,94,.15); color: var(--ok); }
-    .warn { background: rgba(245,158,11,.15); color: var(--warn); }
-    .bad { background: rgba(239,68,68,.15); color: var(--bad); }
-    #status { font-size: 0.85rem; color: var(--muted); margin-top: 8px; }
+    .container {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 28px 18px 40px;
+    }
+    .badge-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: var(--pill-bg);
+      border: 1px solid var(--pill-border);
+      color: var(--pill-text);
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 20px;
+    }
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--pill-text);
+    }
+    h1 {
+      font-size: clamp(2.1rem, 7vw, 3.1rem);
+      line-height: 1.08;
+      letter-spacing: -0.02em;
+      margin: 0 0 18px;
+      font-weight: 800;
+    }
+    .lead {
+      font-size: 1.08rem;
+      line-height: 1.55;
+      color: #cbd5e1;
+      margin: 0 0 26px;
+      max-width: 580px;
+    }
+    .cta-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 34px;
+    }
+    .btn-main {
+      width: 100%;
+      padding: 15px 18px;
+      border-radius: 14px;
+      border: none;
+      font-size: 1.02rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      text-decoration: none;
+    }
+    .btn-apk {
+      background: var(--green);
+      color: #ffffff;
+    }
+    .btn-apk:hover { background: var(--green-hover); }
+    .btn-pro {
+      background: var(--amber);
+      color: #111827;
+    }
+    .btn-pro:hover { background: var(--amber-hover); }
+    .highlights {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(148, 163, 184, 0.14);
+    }
+    .hl-item { padding-top: 10px; }
+    .hl-title {
+      font-size: 0.98rem;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+    .hl-title.white { color: #ffffff; }
+    .hl-title.amber { color: var(--amber); }
+    .hl-title.emerald { color: #34d399; }
+    .hl-sub {
+      font-size: 0.88rem;
+      line-height: 1.35;
+      color: var(--muted);
+    }
+    .panel {
+      margin-top: 26px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      display: none;
+    }
+    .panel.active { display: block; }
+    .panel h2 { font-size: 1.05rem; margin: 0 0 10px; }
+    .panel p, .panel li { color: #cbd5e1; font-size: 0.92rem; line-height: 1.5; }
+    .panel ul { margin: 8px 0 0; padding-left: 18px; }
+    .code-box {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.85rem;
+      color: #e2e8f0;
+      word-break: break-all;
+    }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <h1>Evidență Garanții</h1>
-    <div class="sub">Repository: garantii-alerte-ultim · Sursă: JSON local / repo</div>
+  <header class="topbar">
+    <a class="brand" href="#top" onclick="openSection('top'); return false;">
+      <span class="brand-icon">🛡</span>
+      <span>Garanții &amp; Alerte</span>
+    </a>
+    <nav class="nav-actions">
+      <button type="button" class="nav-btn" onclick="openSection('web')">Web</button>
+      <button type="button" class="nav-btn" onclick="openSection('apk')">APK</button>
+      <button type="button" class="nav-btn pro" onclick="openSection('pro')">la PRO</button>
+    </nav>
+  </header>
 
-    <div class="stats">
-      <div class="stat"><div class="num" id="c-active">0</div><div class="lbl">Active</div></div>
-      <div class="stat"><div class="num" id="c-soon">0</div><div class="lbl">Expiră ≤ 14 zile</div></div>
-      <div class="stat"><div class="num" id="c-exp">0</div><div class="lbl">Expirate</div></div>
+  <main class="container" id="top">
+    <div class="badge-pill">
+      <span class="dot"></span>
+      <span>Android · Date locale · Fără cont</span>
     </div>
 
-    <form class="card" id="add-form">
-      <div class="row">
-        <input type="text" id="produs" placeholder="Produs (ex: Televizor LG)" required />
-        <input type="date" id="dataExpirare" required />
-      </div>
-      <div class="row">
-        <input type="text" id="magazin" placeholder="Magazin (opțional)" />
-        <input type="text" id="observatii" placeholder="Observații (opțional)" />
-      </div>
-      <div class="actions">
-        <button type="submit">Adaugă garanție</button>
-        <button type="button" class="sec" id="btn-reload">Reîncarcă JSON</button>
-        <button type="button" class="sec" id="btn-export">Descarcă JSON</button>
-        <label class="file-label sec">
-          Importă JSON
-          <input type="file" id="file-import" accept="application/json" hidden />
-        </label>
-      </div>
-      <div id="status"></div>
-    </form>
+    <h1>Nu mai pierde nicio garanție sau termen limită.</h1>
 
-    <div id="list"></div>
-  </div>
+    <p class="lead">
+      Ține evidența tuturor garanțiilor, bonurilor, facturilor și abonamentelor într-un singur loc pe telefonul tău Android. Primești alerte înainte să expire, rapid și fără bătăi de cap.
+    </p>
+
+    <div class="cta-stack">
+      <button type="button" class="btn-main btn-apk" onclick="openSection('apk')">
+        <span>⬇</span>
+        <span>Descarcă APK (Android)</span>
+      </button>
+
+      <button type="button" class="btn-main btn-pro" onclick="openSection('pro')">
+        <span>⚡</span>
+        <span>Deblochează PRO — 19,99 RON</span>
+      </button>
+    </div>
+
+    <section class="highlights" aria-label="Avantaje">
+      <div class="hl-item">
+        <div class="hl-title white">100% Local</div>
+        <div class="hl-sub">Control deplin pe telefon</div>
+      </div>
+      <div class="hl-item">
+        <div class="hl-title amber">19,99 RON</div>
+        <div class="hl-sub">Plată unică PRO</div>
+      </div>
+      <div class="hl-item">
+        <div class="hl-title emerald">PRO-XXXX-XXXX</div>
+        <div class="hl-sub">Activare instantă</div>
+      </div>
+    </section>
+
+    <section class="panel" id="sec-web">
+      <h2>Versiunea Web</h2>
+      <p>Acces rapid din browser la evidența garanțiilor și la fișierul de date <code>garantii.json</code> din proiectul curent.</p>
+      <div class="code-box">Sursă date: ./garantii.json</div>
+    </section>
+
+    <section class="panel" id="sec-apk">
+      <h2>Instalare APK (Android)</h2>
+      <p>Instalează pachetul APK pe telefonul tău Android pentru acces direct din aplicație și alerte locale.</p>
+      <ul>
+        <li>Descarcă fișierul APK nou generat pentru acest proiect.</li>
+        <li>Permite instalarea din sursa aleasă și finalizează actualizarea/instalarea.</li>
+      </ul>
+      <div class="code-box" id="apk-status">Pachetul APK urmează să fie legat la release-ul acestui proiect.</div>
+    </section>
+
+    <section class="panel" id="sec-pro">
+      <h2>Activare PRO — 19,99 RON</h2>
+      <p>Plată unică PRO cu activare instantă folosind codul în format <strong>PRO-XXXX-XXXX</strong>.</p>
+      <div class="code-box">Format cod: PRO-XXXX-XXXX</div>
+    </section>
+  </main>
 
   <script>
-    const DATA_FILE = './garantii.json';
-    const STORAGE_KEY = 'ultim_garantii_items_v1';
-    let items = [];
-
-    function setStatus(msg) {
-      document.getElementById('status').textContent = msg;
-    }
-
-    function daysUntil(dateStr) {
-      const today = new Date();
-      today.setHours(0, 0, 0, 0);
-      const target = new Date(dateStr + 'T00:00:00');
-      return Math.round((target - today) / 86400000);
-    }
-
-    function render() {
-      const listEl = document.getElementById('list');
-      listEl.innerHTML = '';
-
-      let active = 0, soon = 0, exp = 0;
-
-      items.forEach((item, idx) => {
-        const d = daysUntil(item.dataExpirare);
-        let badgeClass = 'ok', badgeText = `Activă (${d} zile)`;
-        if (Number.isNaN(d)) {
-          badgeClass = 'warn'; badgeText = 'Dată invalidă';
-        } else if (d < 0) {
-          exp++; badgeClass = 'bad'; badgeText = `Expirată de ${Math.abs(d)} zile`;
-        } else if (d <= 14) {
-          active++; soon++; badgeClass = 'warn'; badgeText = d === 0 ? 'Expiră azi' : `Expiră în ${d} zile`;
-        } else {
-          active++;
-        }
-
-        const div = document.createElement('div');
-        div.className = 'item';
-        div.innerHTML = `
-          <div>
-            <div><strong>${escapeHtml(item.produs)}</strong></div>
-            <div class="sub" style="margin:2px 0 0;">
-              Expiră: ${escapeHtml(item.dataExpirare)}
-              ${item.magazin ? ' · ' + escapeHtml(item.magazin) : ''}
-              ${item.observatii ? ' · ' + escapeHtml(item.observatii) : ''}
-            </div>
-            <span class="badge ${badgeClass}">${badgeText}</span>
-          </div>
-          <button type="button" class="del" onclick="removeItem(${idx})">Șterge</button>
-        `;
-        listEl.appendChild(div);
+    function openSection(section) {
+      ['web', 'apk', 'pro'].forEach(key => {
+        const el = document.getElementById('sec-' + key);
+        if (!el) return;
+        el.classList.toggle('active', key === section);
       });
-
-      document.getElementById('c-active').textContent = active;
-      document.getElementById('c-soon').textContent = soon;
-      document.getElementById('c-exp').textContent = exp;
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
-    }
-
-    function escapeHtml(str) {
-      return String(str || '').replace(/[&<>"']/g, s => ({
-        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-      }[s]));
-    }
-
-    window.removeItem = function(idx) {
-      items.splice(idx, 1);
-      render();
-      setStatus('Garanție ștearsă local. Apasă "Descarcă JSON" pentru a salva fișierul.');
-    };
-
-    async function loadFromRepo() {
-      try {
-        const res = await fetch(DATA_FILE + '?t=' + Date.now());
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        const data = await res.json();
-        items = Array.isArray(data) ? data : (data.garantii || []);
-        render();
-        setStatus('Încărcat din ' + DATA_FILE + ' (' + items.length + ' intrări).');
-      } catch (err) {
-        const cached = localStorage.getItem(STORAGE_KEY);
-        if (cached) {
-          items = JSON.parse(cached);
-          render();
-          setStatus('Fallback pe cache local (' + err.message + ').');
-        } else {
-          items = [];
-          render();
-          setStatus('Nu s-a putut încărca JSON-ul (' + err.message + ').');
-        }
+      if (section === 'top') {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else {
+        const target = document.getElementById('sec-' + section);
+        if (target) target.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       }
     }
-
-    document.getElementById('add-form').addEventListener('submit', e => {
-      e.preventDefault();
-      const produs = document.getElementById('produs').value.trim();
-      const dataExpirare = document.getElementById('dataExpirare').value;
-      const magazin = document.getElementById('magazin').value.trim();
-      const observatii = document.getElementById('observatii').value.trim();
-      if (!produs || !dataExpirare) return;
-
-      items.push({
-        id: 'g-' + Date.now(),
-        produs,
-        magazin,
-        dataExpirare,
-        observatii
-      });
-      e.target.reset();
-      render();
-      setStatus('Garanție adăugată local. Apasă "Descarcă JSON" pentru a exporta fișierul.');
-    });
-
-    document.getElementById('btn-reload').addEventListener('click', loadFromRepo);
-
-    document.getElementById('btn-export').addEventListener('click', () => {
-      const blob = new Blob([JSON.stringify(items, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = 'garantii.json';
-      a.click();
-      URL.revokeObjectURL(url);
-      setStatus('Fișierul garantii.json a fost descărcat.');
-    });
-
-    document.getElementById('file-import').addEventListener('change', async e => {
-      const file = e.target.files[0];
-      if (!file) return;
-      try {
-        const text = await file.text();
-        const parsed = JSON.parse(text);
-        items = Array.isArray(parsed) ? parsed : (parsed.garantii || []);
-        render();
-        setStatus('Importat ' + file.name + ' (' + items.length + ' intrări).');
-      } catch (err) {
-        setStatus('Eroare la import JSON: ' + err.message);
-      }
-      e.target.value = '';
-    });
-
-    loadFromRepo();
   </script>
 </body>
 </html>
-
