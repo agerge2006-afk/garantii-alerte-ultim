@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://garantii-alerte-ultim.agerge2006.workers.dev/sitemap.xml
