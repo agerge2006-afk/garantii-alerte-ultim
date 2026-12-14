@@ -73,22 +73,25 @@ public class MainActivity extends AppCompatActivity {
                         "    max-width: 100vw !important;" +
                         "    box-sizing: border-box !important;" +
                         "    padding-left: 6px !important;" +
-                        "    padding-right: 10px !important;" +
-                        "    gap: 3px !important;" +
-                        "    overflow: visible !important;" +
+                        "    padding-right: 6px !important;" +
+                        "    gap: 2px !important;" +
+                        "    overflow: hidden !important;" +
+                        "  }" +
+                        "  header > div {" +
+                        "    max-width: 100% !important;" +
+                        "    gap: 4px !important;" +
+                        "    padding-left: 4px !important;" +
+                        "    padding-right: 4px !important;" +
                         "  }" +
                         "  header a, header button, nav a, nav button, .header a, .header button {" +
-                        "    padding: 4px 6px !important;" +
-                        "    font-size: 10px !important;" +
+                        "    padding: 3px 5px !important;" +
+                        "    font-size: 9px !important;" +
+                        "    line-height: 1.1 !important;" +
                         "    white-space: nowrap !important;" +
-                        "    flex-shrink: 0 !important;" +
                         "  }" +
                         "  header span, header div, .header span, .header div {" +
-                        "    font-size: 11px !important;" +
+                        "    font-size: 10px !important;" +
                         "    line-height: 1.15 !important;" +
-                        "    white-space: normal !important;" +
-                        "    overflow: visible !important;" +
-                        "    text-overflow: clip !important;" +
                         "    min-width: 0 !important;" +
                         "  }" +
                         "}";
