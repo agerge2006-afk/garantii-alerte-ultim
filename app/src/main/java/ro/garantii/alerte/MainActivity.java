@@ -17,8 +17,10 @@ import org.json.JSONObject;
 
 public class MainActivity extends AppCompatActivity {
 
+    // Pune aici URL-ul complet al site-ului tău Cloudflare (ex: https://nume-worker.workers.dev/#documente)
     private static final String SITE_SETTINGS_URL =
             "https://garantii-site.agerge2006.workers.dev/#setari";
+    // Pune aici doar host-ul (fără https:// și fără /), ex: nume-worker.workers.dev
     private static final String SITE_HOST =
             "garantii-site.agerge2006.workers.dev";
 
