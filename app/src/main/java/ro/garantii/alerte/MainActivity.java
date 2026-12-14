@@ -56,13 +56,15 @@ public class MainActivity extends AppCompatActivity {
 
     private final ActivityResultLauncher<Intent> soundPickerLauncher =
             registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result -> {
-                if (result.getResultCode() == RESULT_OK && result.getData() != null && result.getData().getData() != null) {
+                if (result.getResultCode() == RESULT_OK && result.getData() != null) {
                     Uri audioUri = result.getData().getData();
-                    String displayName = resolveDisplayName(audioUri);
-                    String dataUrl = readUriAsDataUrl(audioUri);
-                    if (dataUrl != null) {
-                        sendCustomSoundToJs(dataUrl, displayName);
-                        return;
+                    if (audioUri != null) {
+                        String displayName = resolveDisplayName(audioUri);
+                        String dataUrl = readUriAsDataUrl(audioUri);
+                        if (dataUrl != null) {
+                            sendCustomSoundToJs(dataUrl, displayName);
+                            return;
+                        }
                     }
                 }
                 resetCustomSoundInJs();
@@ -269,11 +271,25 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void launchSoundPicker() {
-        Intent intent = new Intent(Intent.ACTION_GET_CONTENT);
-        intent.addCategory(Intent.CATEGORY_OPENABLE);
-        intent.setType("audio/*");
+        Intent audioGetContent = new Intent(Intent.ACTION_GET_CONTENT);
+        audioGetContent.addCategory(Intent.CATEGORY_OPENABLE);
+        audioGetContent.setType("audio/*");
+        audioGetContent.putExtra(Intent.EXTRA_MIME_TYPES, new String[]{"audio/*"});
+
+        Intent audioPickIntent = new Intent(Intent.ACTION_PICK, MediaStore.Audio.Media.EXTERNAL_CONTENT_URI);
+        audioPickIntent.setType("audio/*");
+
+        Intent[] initialIntents = audioPickIntent.resolveActivity(getPackageManager()) != null
+                ? new Intent[]{audioPickIntent}
+                : new Intent[0];
+
+        Intent chooser = Intent.createChooser(audioGetContent, "Alege sunetul");
+        if (initialIntents.length > 0) {
+            chooser.putExtra(Intent.EXTRA_INITIAL_INTENTS, initialIntents);
+        }
+
         try {
-            soundPickerLauncher.launch(Intent.createChooser(intent, "Alege sunet din telefon"));
+            soundPickerLauncher.launch(chooser);
         } catch (Exception e) {
             resetCustomSoundInJs();
         }
