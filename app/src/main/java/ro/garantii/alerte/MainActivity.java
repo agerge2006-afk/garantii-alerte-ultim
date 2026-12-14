@@ -80,11 +80,12 @@ public class MainActivity extends AppCompatActivity {
                 contentIntent.addCategory(Intent.CATEGORY_OPENABLE);
                 contentIntent.setType("image/*");
 
-                Intent chooserIntent = Intent.createChooser(contentIntent, "Alege sau scanează documentul");
+                Intent chooserIntent = Intent.createChooser(contentIntent, "Alege documentul");
                 try {
                     fileChooserLauncher.launch(chooserIntent);
                     return true;
                 } catch (Exception e) {
+                    filePathCallback.onReceiveValue(null);
                     filePathCallback = null;
                     return false;
                 }
@@ -242,7 +243,10 @@ public class MainActivity extends AppCompatActivity {
     private void openExternalUrl(String url) {
         Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-        startActivity(intent);
+        try {
+            startActivity(intent);
+        } catch (Exception ignored) {
+        }
     }
 
     public class WebAppInterface {
@@ -280,7 +284,10 @@ public class MainActivity extends AppCompatActivity {
                     fallback.putExtra(Intent.EXTRA_TEXT, text != null ? text : "");
                     Intent fallbackChooser = Intent.createChooser(fallback, "Trimite nota");
                     fallbackChooser.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                    startActivity(fallbackChooser);
+                    try {
+                        startActivity(fallbackChooser);
+                    } catch (Exception ignored) {
+                    }
                 }
             });
         }
