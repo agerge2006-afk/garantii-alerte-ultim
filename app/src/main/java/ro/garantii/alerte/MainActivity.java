@@ -5,12 +5,16 @@ import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
 import android.webkit.JavascriptInterface;
+import android.webkit.ValueCallback;
+import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 
 import androidx.activity.OnBackPressedCallback;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AppCompatActivity;
 
 import org.json.JSONObject;
@@ -23,6 +27,27 @@ public class MainActivity extends AppCompatActivity {
             "garantii-alerte-ultim.agerge2006.workers.dev";
 
     private WebView webView;
+    private ValueCallback<Uri[]> filePathCallback;
+
+    private final ActivityResultLauncher<Intent> fileChooserLauncher =
+            registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result -> {
+                if (filePathCallback == null) return;
+                Uri[] results = null;
+                if (result.getResultCode() == RESULT_OK && result.getData() != null) {
+                    Intent data = result.getData();
+                    if (data.getClipData() != null) {
+                        int count = data.getClipData().getItemCount();
+                        results = new Uri[count];
+                        for (int i = 0; i < count; i++) {
+                            results[i] = data.getClipData().getItemAt(i).getUri();
+                        }
+                    } else if (data.getData() != null) {
+                        results = new Uri[]{data.getData()};
+                    }
+                }
+                filePathCallback.onReceiveValue(results);
+                filePathCallback = null;
+            });
 
     @SuppressLint("SetJavaScriptEnabled")
     @Override
@@ -39,6 +64,32 @@ public class MainActivity extends AppCompatActivity {
         settings.setMediaPlaybackRequiresUserGesture(false);
 
         webView.addJavascriptInterface(new WebAppInterface(), "AndroidBridge");
+
+        webView.setWebChromeClient(new WebChromeClient() {
+            @Override
+            public boolean onShowFileChooser(
+                    WebView view,
+                    ValueCallback<Uri[]> callback,
+                    FileChooserParams fileChooserParams) {
+                if (filePathCallback != null) {
+                    filePathCallback.onReceiveValue(null);
+                }
+                filePathCallback = callback;
+
+                Intent contentIntent = new Intent(Intent.ACTION_GET_CONTENT);
+                contentIntent.addCategory(Intent.CATEGORY_OPENABLE);
+                contentIntent.setType("image/*");
+
+                Intent chooserIntent = Intent.createChooser(contentIntent, "Alege sau scanează documentul");
+                try {
+                    fileChooserLauncher.launch(chooserIntent);
+                    return true;
+                } catch (Exception e) {
+                    filePathCallback = null;
+                    return false;
+                }
+            }
+        });
 
         webView.setWebViewClient(new WebViewClient() {
             @Override
@@ -206,10 +257,41 @@ public class MainActivity extends AppCompatActivity {
                 runOnUiThread(() -> openExternalUrl(url));
             }
         }
+
+        @JavascriptInterface
+        public void shareToKeep(String title, String text) {
+            runOnUiThread(() -> {
+                Intent sendIntent = new Intent(Intent.ACTION_SEND);
+                sendIntent.setType("text/plain");
+                if (title != null && !title.isEmpty()) {
+                    sendIntent.putExtra(Intent.EXTRA_SUBJECT, title);
+                }
+                sendIntent.putExtra(Intent.EXTRA_TEXT, text != null ? text : "");
+                sendIntent.setPackage("com.google.android.keep");
+
+                Intent chooser = Intent.createChooser(sendIntent, "Trimite în Google Keep");
+                chooser.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                try {
+                    startActivity(chooser);
+                } catch (Exception e) {
+                    Intent fallback = new Intent(Intent.ACTION_SEND);
+                    fallback.setType("text/plain");
+                    fallback.putExtra(Intent.EXTRA_SUBJECT, title != null ? title : "");
+                    fallback.putExtra(Intent.EXTRA_TEXT, text != null ? text : "");
+                    Intent fallbackChooser = Intent.createChooser(fallback, "Trimite nota");
+                    fallbackChooser.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                    startActivity(fallbackChooser);
+                }
+            });
+        }
     }
 
     @Override
     protected void onDestroy() {
+        if (filePathCallback != null) {
+            filePathCallback.onReceiveValue(null);
+            filePathCallback = null;
+        }
         if (webView != null) {
             webView.destroy();
         }
