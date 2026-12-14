@@ -24,8 +24,6 @@ import org.json.JSONObject;
 
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
-import java.util.ArrayList;
-import java.util.List;
 
 public class MainActivity extends AppCompatActivity {
 
@@ -273,6 +271,15 @@ public class MainActivity extends AppCompatActivity {
         });
     }
 
+    private boolean tryLaunchAudioIntent(Intent intent) {
+        try {
+            soundPickerLauncher.launch(intent);
+            return true;
+        } catch (Exception ignored) {
+            return false;
+        }
+    }
+
     private void launchSoundPicker() {
         Intent filesIntent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
         filesIntent.addCategory(Intent.CATEGORY_OPENABLE);
@@ -283,42 +290,27 @@ public class MainActivity extends AppCompatActivity {
         getContentIntent.setType("audio/*");
 
         Intent recordIntent = new Intent(MediaStore.Audio.Media.RECORD_SOUND_ACTION);
+        boolean hasRecorder = recordIntent.resolveActivity(getPackageManager()) != null;
 
-        List<String> labels = new ArrayList<>();
-        List<Intent> intents = new ArrayList<>();
-
-        if (recordIntent.resolveActivity(getPackageManager()) != null) {
-            labels.add("Recorder / Înregistrează sunet");
-            intents.add(recordIntent);
-        }
-        if (filesIntent.resolveActivity(getPackageManager()) != null) {
-            labels.add("Fișiere audio din telefon");
-            intents.add(filesIntent);
-        } else if (getContentIntent.resolveActivity(getPackageManager()) != null) {
-            labels.add("Alege fișier audio");
-            intents.add(getContentIntent);
-        }
-
-        if (intents.isEmpty()) {
-            resetCustomSoundInJs();
-            return;
-        }
-
-        if (intents.size() == 1) {
-            try {
-                soundPickerLauncher.launch(intents.get(0));
-            } catch (Exception e) {
+        if (!hasRecorder) {
+            if (!tryLaunchAudioIntent(filesIntent) && !tryLaunchAudioIntent(getContentIntent)) {
                 resetCustomSoundInJs();
             }
             return;
         }
 
+        String[] labels = new String[]{
+                "Recorder / Înregistrează sunet",
+                "Fișiere audio din telefon"
+        };
+
         new AlertDialog.Builder(this)
                 .setTitle("Alege sunetul din telefon")
-                .setItems(labels.toArray(new String[0]), (dialog, which) -> {
-                    try {
-                        soundPickerLauncher.launch(intents.get(which));
-                    } catch (Exception e) {
+                .setItems(labels, (dialog, which) -> {
+                    boolean launched = (which == 0)
+                            ? tryLaunchAudioIntent(recordIntent)
+                            : (tryLaunchAudioIntent(filesIntent) || tryLaunchAudioIntent(getContentIntent));
+                    if (!launched) {
                         resetCustomSoundInJs();
                     }
                 })
