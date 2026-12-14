@@ -5,6 +5,7 @@ import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
 import android.provider.MediaStore;
+import android.util.Base64;
 import android.webkit.JavascriptInterface;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
@@ -19,6 +20,9 @@ import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AppCompatActivity;
 
 import org.json.JSONObject;
+
+import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
 
 public class MainActivity extends AppCompatActivity {
 
@@ -48,6 +52,20 @@ public class MainActivity extends AppCompatActivity {
                 }
                 filePathCallback.onReceiveValue(results);
                 filePathCallback = null;
+            });
+
+    private final ActivityResultLauncher<Intent> soundPickerLauncher =
+            registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result -> {
+                if (result.getResultCode() == RESULT_OK && result.getData() != null && result.getData().getData() != null) {
+                    Uri audioUri = result.getData().getData();
+                    String displayName = resolveDisplayName(audioUri);
+                    String dataUrl = readUriAsDataUrl(audioUri);
+                    if (dataUrl != null) {
+                        sendCustomSoundToJs(dataUrl, displayName);
+                        return;
+                    }
+                }
+                resetCustomSoundInJs();
             });
 
     @SuppressLint("SetJavaScriptEnabled")
@@ -250,6 +268,69 @@ public class MainActivity extends AppCompatActivity {
         });
     }
 
+    private void launchSoundPicker() {
+        Intent intent = new Intent(Intent.ACTION_GET_CONTENT);
+        intent.addCategory(Intent.CATEGORY_OPENABLE);
+        intent.setType("audio/*");
+        try {
+            soundPickerLauncher.launch(Intent.createChooser(intent, "Alege sunet din telefon"));
+        } catch (Exception e) {
+            resetCustomSoundInJs();
+        }
+    }
+
+    private String resolveDisplayName(Uri uri) {
+        try (android.database.Cursor cursor = getContentResolver().query(uri, null, null, null, null)) {
+            if (cursor != null && cursor.moveToFirst()) {
+                int idx = cursor.getColumnIndex(android.provider.OpenableColumns.DISPLAY_NAME);
+                if (idx >= 0) {
+                    String name = cursor.getString(idx);
+                    if (name != null && !name.trim().isEmpty()) {
+                        return name.trim();
+                    }
+                }
+            }
+        } catch (Exception ignored) {
+        }
+        String last = uri.getLastPathSegment();
+        return (last != null && !last.trim().isEmpty()) ? last.trim() : "Ton din telefon";
+    }
+
+    private String readUriAsDataUrl(Uri uri) {
+        try (InputStream in = getContentResolver().openInputStream(uri);
+             ByteArrayOutputStream out = new ByteArrayOutputStream()) {
+            if (in == null) return null;
+            byte[] buffer = new byte[8192];
+            int len;
+            while ((len = in.read(buffer)) != -1) {
+                out.write(buffer, 0, len);
+            }
+            String mime = getContentResolver().getType(uri);
+            if (mime == null || !mime.startsWith("audio/")) {
+                mime = "audio/mpeg";
+            }
+            String b64 = Base64.encodeToString(out.toByteArray(), Base64.NO_WRAP);
+            return "data:" + mime + ";base64," + b64;
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    private void sendCustomSoundToJs(String dataUrl, String label) {
+        if (webView == null) return;
+        String js = "if (window.onAndroidCustomSoundPicked) { window.onAndroidCustomSoundPicked(" +
+                JSONObject.quote(dataUrl) + ", " + JSONObject.quote(label) + "); }";
+        runOnUiThread(() -> webView.evaluateJavascript(js, null));
+    }
+
+    private void resetCustomSoundInJs() {
+        if (webView == null) return;
+        runOnUiThread(() -> webView.evaluateJavascript(
+                "if (window.onAndroidCustomSoundCancelled) { window.onAndroidCustomSoundCancelled(); }",
+                null
+        ));
+    }
+
     private void openExternalUrl(String url) {
         Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
@@ -270,6 +351,11 @@ public class MainActivity extends AppCompatActivity {
             if (url != null && (url.startsWith("https://") || url.startsWith("http://"))) {
                 runOnUiThread(() -> openExternalUrl(url));
             }
+        }
+
+        @JavascriptInterface
+        public void pickCustomSound() {
+            runOnUiThread(() -> launchSoundPicker());
         }
     }
 
