@@ -295,10 +295,6 @@
           <button type="button" onclick="triggerScanDocument()" class="w-full rounded-2xl bg-amberacc px-5 py-3.5 text-sm font-extrabold text-slate-950 hover:bg-amber-400 transition">
             📷 <span data-i18n="scanDocBtn">Scanează Document</span>
           </button>
-
-          <button type="button" onclick="sendToKeep()" class="w-full rounded-2xl border border-amberacc/40 bg-amberacc/10 px-5 py-3.5 text-sm font-bold text-amberacc hover:bg-amberacc/20 transition">
-            📝 <span data-i18n="sendKeepBtn">Trimite în Google Keep</span>
-          </button>
         </form>
 
         <div id="doc-status" class="hidden rounded-2xl border border-emeraldacc/30 bg-emeraldacc/10 px-4 py-3 text-xs sm:text-sm text-emerald-300"></div>
@@ -511,7 +507,6 @@
         docAmountLabel: "Suma / Valoare (RON)",
         saveDocBtn: "Salvează Documentul",
         scanDocBtn: "Scanează Document",
-        sendKeepBtn: "Trimite în Google Keep",
         alertDaysTitle: "Alerte înainte de expirare (zile):",
         testSoundBtn: "Testează sunetul",
         chooseSoundBtn: "Alege sunetul",
@@ -611,7 +606,6 @@
         docAmountLabel: "Amount / Value (RON)",
         saveDocBtn: "Save Document",
         scanDocBtn: "Scan Document",
-        sendKeepBtn: "Send to Google Keep",
         alertDaysTitle: "Alerts before expiration (days):",
         testSoundBtn: "Test sound",
         chooseSoundBtn: "Choose sound",
@@ -975,13 +969,13 @@
 
     function parseIsoDateFromText(text) {
       const clean = String(text || "");
-      // Prioritate: dată asociată cu scadență / expirare / limită
-      const dueMatch = /(?:scaden[țt][aă]|expir[aă](?:re)?|termen(?:\s+limit[aă])?)[^\d]{0,25}(\d{1,2})[./-](\d{1,2})[./-](\d{4})/i.exec(clean);
-      const anyMatch = dueMatch || /(\d{1,2})[./-](\d{1,2})[./-](\d{4})/.exec(clean);
-      if (!anyMatch) return "";
-      const day = String(anyMatch[1]).padStart(2, "0");
-      const month = String(anyMatch[2]).padStart(2, "0");
-      const year = anyMatch[3];
+      const dueMatch = /scaden[țt][aă]?[^\d]{0,30}(\d{1,2})[./-](\d{1,2})[./-](\d{4})/i.exec(clean);
+      const expMatch = dueMatch || /(?:expir[aă](?:re)?|termen(?:\s+limit[aă])?)[^\d]{0,30}(\d{1,2})[./-](\d{1,2})[./-](\d{4})/i.exec(clean);
+      const chosen = expMatch || /(\d{1,2})[./-](\d{1,2})[./-](\d{4})/.exec(clean);
+      if (!chosen) return "";
+      const day = String(chosen[1]).padStart(2, "0");
+      const month = String(chosen[2]).padStart(2, "0");
+      const year = chosen[3];
       return `${year}-${month}-${day}`;
     }
 
@@ -999,7 +993,6 @@
 
     function parseAmountFromText(text) {
       const clean = String(text || "");
-      // Caută total de plată / sumă de plată urmată de număr cu virgulă sau punct
       const totalMatch = /(?:total\s+de\s+plat[aă](?:\s+cont\s+contract)?|de\s+plat[aă]|sum[aă]|valoare)[^\d\n]{0,45}(\d{1,6}(?:[.,]\d{1,2}))\s*(?:lei|ron)?/i.exec(clean);
       if (totalMatch) {
         return totalMatch[1].replace(",", ".");
@@ -1096,30 +1089,6 @@
       const updated = loadDocs().filter((d) => d.id !== id);
       saveDocs(updated);
       renderDocs();
-    }
-
-    function sendToKeep() {
-      const name = document.getElementById("doc-name").value.trim() || "Garanție / Abonament";
-      const store = document.getElementById("doc-store").value.trim();
-      const date = document.getElementById("doc-date").value;
-      const amount = document.getElementById("doc-amount").value.trim();
-      const summary = [
-        `Garanții & Alerte: ${name}`,
-        store ? `Furnizor/Magazin: ${store}` : "",
-        date ? `Expiră la: ${date}` : "",
-        amount ? `Valoare: ${amount} RON` : ""
-      ].filter(Boolean).join(" | ");
-
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(summary).catch(() => {});
-      }
-
-      if (window.AndroidBridge && typeof window.AndroidBridge.shareToKeep === "function") {
-        window.AndroidBridge.shareToKeep(`Garanții & Alerte — ${name}`, summary);
-        setDocStatus(`Se deschide Google Keep pentru: ${summary}`);
-      } else {
-        setDocStatus(`Detaliile au fost copiate pentru Google Keep: ${summary}`);
-      }
     }
 
     function selectAlertDays(days) {
