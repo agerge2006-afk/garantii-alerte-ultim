@@ -1,0 +1,1117 @@
+<!DOCTYPE html>
+<html lang="ro" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Garanții &amp; Alerte — Nu mai pierde nicio garanție sau termen limită</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            slatebg: '#0b1120',
+            cardbg: '#111827',
+            borderdark: '#1e293b',
+            amberacc: '#f59e0b',
+            emeraldacc: '#10b981'
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    html { scroll-behavior: smooth; }
+  </style>
+</head>
+<body class="bg-slatebg text-slate-100 antialiased selection:bg-amberacc selection:text-slate-950">
+
+  <!-- Navbar -->
+  <header class="sticky top-0 z-40 border-b border-borderdark bg-slatebg/95 backdrop-blur">
+    <div class="mx-auto flex max-w-6xl items-center justify-between gap-2 px-3 py-3 sm:px-6 sm:py-4">
+      <a href="#" class="flex min-w-0 items-center gap-2 text-sm font-bold tracking-tight text-white sm:text-lg shrink-0 whitespace-nowrap">
+        <span class="flex h-8 w-8 items-center justify-center rounded-xl bg-amberacc/15 text-amberacc border border-amberacc/30 text-sm sm:h-9 sm:w-9 sm:text-base">
+          🛡️
+        </span>
+        <span>Garanții <span class="text-amberacc">&amp;</span> Alerte</span>
+      </a>
+
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <a href="#documente" class="rounded-xl bg-slate-800/90 px-2.5 py-2 text-xs font-semibold text-slate-200 border border-slate-700 hover:bg-slate-700 transition whitespace-nowrap">
+          Web
+        </a>
+        <a id="nav-download-btn" href="https://github.com/agerge2006-afk/garantii-alerte/releases/download/v1.1.0/app-debug.apk" onclick="handleApkClick(event)" class="rounded-xl bg-slate-800/90 px-2.5 py-2 text-xs font-semibold text-white border border-slate-700 hover:bg-slate-700 transition whitespace-nowrap">
+          APK
+        </a>
+        <a href="#preturi" class="rounded-xl bg-amberacc px-2.5 py-2 text-xs font-semibold text-slate-950 hover:bg-amber-400 transition whitespace-nowrap">
+          Ia PRO
+        </a>
+        <div class="inline-flex rounded-xl border border-slate-700 bg-slate-900 p-0.5 text-xs font-bold">
+          <button type="button" id="btn-lang-ro" onclick="setLanguage('ro')" class="rounded-lg px-2 py-1 text-slate-950 bg-slate-200 transition">RO</button>
+          <button type="button" id="btn-lang-en" onclick="setLanguage('en')" class="rounded-lg px-2 py-1 text-slate-300 hover:text-white transition">EN</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="relative overflow-hidden pt-10 pb-12 sm:pt-16 sm:pb-16">
+    <div class="mx-auto grid max-w-6xl items-center gap-8 px-4 sm:px-6 lg:grid-cols-12 lg:gap-12">
+      <div class="lg:col-span-7 space-y-5">
+        <div class="inline-flex items-center gap-2 rounded-full border border-emeraldacc/30 bg-emeraldacc/10 px-3.5 py-1 text-xs font-semibold text-emeraldacc">
+          <span>●</span>
+          <span data-i18n="heroBadge">Android • Date locale • Fără cont</span>
+        </div>
+
+        <h1 class="text-3xl font-extrabold tracking-tight text-white sm:text-5xl leading-[1.12]" data-i18n="heroTitle">
+          Nu mai pierde nicio garanție sau termen limită.
+        </h1>
+
+        <p class="max-w-2xl text-sm sm:text-lg text-slate-300 leading-relaxed" data-i18n="heroSubtitle">
+          Ține evidența tuturor garanțiilor, bonurilor, facturilor și abonamentelor într-un singur loc pe telefonul tău Android. Primești alerte înainte să expire, rapid și fără bătăi de cap.
+        </p>
+
+        <div id="descarca" class="flex flex-col gap-3 pt-1 sm:flex-row sm:flex-wrap sm:items-center">
+          <a id="hero-download-btn" href="https://github.com/agerge2006-afk/garantii-alerte/releases/download/v1.1.0/app-debug.apk" onclick="handleApkClick(event)" class="inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-emeraldacc px-5 py-3.5 text-sm font-bold text-slate-950 shadow-lg shadow-emeraldacc/20 hover:bg-emerald-400 transition sm:w-auto sm:px-6 sm:text-base" data-i18n="downloadApkBtn">
+            ⬇️ Descarcă APK (Android)
+          </a>
+          <a id="hero-stripe-btn" href="https://buy.stripe.com/00w7sN861aUb8n4aDK0oM00" target="_blank" rel="noopener noreferrer" onclick="handleStripeClick(event)" class="inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-amberacc px-5 py-3.5 text-sm font-bold text-slate-950 shadow-lg shadow-amberacc/20 hover:bg-amber-400 transition sm:w-auto sm:px-6 sm:text-base" data-i18n="unlockProBtn">
+            ⚡ Deblochează PRO — 19,99 RON
+          </a>
+        </div>
+
+        <div class="grid grid-cols-3 gap-3 border-t border-borderdark pt-5 text-xs sm:gap-4 sm:text-sm">
+          <div>
+            <div class="font-bold text-white" data-i18n="stat1Title">100% Local</div>
+            <div class="text-slate-400 leading-snug" data-i18n="stat1Sub">Control deplin pe telefon</div>
+          </div>
+          <div>
+            <div class="font-bold text-amberacc" data-i18n="stat2Title">19,99 RON</div>
+            <div class="text-slate-400 leading-snug" data-i18n="stat2Sub">Plată unică PRO</div>
+          </div>
+          <div>
+            <div class="font-bold text-emeraldacc">PRO-XXXX-XXXX</div>
+            <div class="text-slate-400 leading-snug" data-i18n="stat3Sub">Activare instantă</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Panou Rapid -->
+      <div class="lg:col-span-5">
+        <div class="mx-auto max-w-sm rounded-3xl border border-slate-700/80 bg-cardbg p-4 sm:p-5 shadow-2xl">
+          <div class="flex items-center justify-between gap-2 pb-3.5">
+            <div class="min-w-0">
+              <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400" data-i18n="mockupLabel">PANOU RAPID</div>
+              <div class="text-lg font-extrabold text-white truncate" data-i18n="mockupAppName">Garanții &amp; Alerte</div>
+            </div>
+            <span id="mockup-badge" class="shrink-0 whitespace-nowrap rounded-full bg-slate-800 px-3 py-1 text-xs font-bold text-slate-300 border border-slate-700">
+              GRATUIT
+            </span>
+          </div>
+
+          <div id="quick-panel-list" class="space-y-3">
+            <div class="rounded-2xl border border-borderdark bg-slatebg/90 p-3.5">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <div class="text-sm font-bold text-white" data-i18n="mockItem1Title">Laptop Ultrabook 14"</div>
+                  <div class="text-xs text-slate-400" data-i18n="mockItem1Meta">Garanție 24 luni • Expiră în 3 zile</div>
+                </div>
+                <span class="shrink-0 rounded-lg bg-amberacc/15 px-2.5 py-1 text-xs font-bold text-amberacc" data-i18n="mockBadgeAlert">Alertă</span>
+              </div>
+            </div>
+
+            <div class="rounded-2xl border border-borderdark bg-slatebg/90 p-3.5">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <div class="text-sm font-bold text-white" data-i18n="mockItem2Title">Espressor Automat</div>
+                  <div class="text-xs text-slate-400" data-i18n="mockItem2Meta">Garanție 36 luni • Activă</div>
+                </div>
+                <span class="shrink-0 rounded-lg bg-emeraldacc/15 px-2.5 py-1 text-xs font-bold text-emeraldacc">OK</span>
+              </div>
+            </div>
+
+            <div class="rounded-2xl border border-borderdark bg-slatebg/90 p-3.5">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <div class="text-sm font-bold text-white" data-i18n="mockItem3Title">Poliță / Revizie / Bon</div>
+                  <div class="text-xs text-slate-400" data-i18n="mockItem3Meta">Memento automat înainte de termen</div>
+                </div>
+                <span class="shrink-0 rounded-lg bg-slate-800 px-2.5 py-1 text-xs font-semibold text-slate-300" data-i18n="mockBadgeTerm">Termen</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-4 rounded-2xl border border-dashed border-slate-700 bg-slatebg/50 p-3 text-center text-xs text-slate-400 break-all">
+            <span data-i18n="mockupFooter">Previzualizare mobilă • Cod testat:</span> <span id="mockup-code" class="font-mono text-amberacc">—</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Simplitate in 3 pasi -->
+  <section id="pasi" class="border-t border-borderdark py-12 sm:py-16">
+    <div class="mx-auto max-w-4xl px-4 sm:px-6">
+      <div class="text-center space-y-2 mb-8">
+        <div class="text-xs font-extrabold uppercase tracking-widest text-amberacc" data-i18n="stepsKicker">SIMPLITATE ÎN 3 PAȘI</div>
+        <h2 class="text-2xl font-extrabold text-white sm:text-4xl" data-i18n="stepsTitle">Cum funcționează aplicația</h2>
+        <p class="text-sm sm:text-base text-slate-300 max-w-xl mx-auto" data-i18n="stepsSubtitle">Organizată intuitiv, fără setări complicate, ca să îți poți înregistra produsele în câteva secunde.</p>
+      </div>
+
+      <div class="space-y-4">
+        <div class="rounded-2xl border border-borderdark bg-cardbg p-5">
+          <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-amberacc/15 text-sm font-extrabold text-amberacc mb-3">1</div>
+          <h3 class="text-lg font-bold text-white" data-i18n="step1Title">Adaugi produsul</h3>
+          <p class="mt-1.5 text-sm text-slate-300 leading-relaxed" data-i18n="step1Desc">Scrii numele, magazinul, data achiziției și durata garanției. Opțional, poți atașa o poză a bonului fiscal.</p>
+        </div>
+
+        <div class="rounded-2xl border border-borderdark bg-cardbg p-5">
+          <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-amberacc/15 text-sm font-extrabold text-amberacc mb-3">2</div>
+          <h3 class="text-lg font-bold text-white" data-i18n="step2Title">Urmezi alertele</h3>
+          <p class="mt-1.5 text-sm text-slate-300 leading-relaxed" data-i18n="step2Desc">Primești notificări automate înainte să expire garanția sau data scadentă, ca să poți acționa din timp.</p>
+        </div>
+
+        <div class="rounded-2xl border border-borderdark bg-cardbg p-5">
+          <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-amberacc/15 text-sm font-extrabold text-amberacc mb-3">3</div>
+          <h3 class="text-lg font-bold text-white" data-i18n="step3Title">Păstrezi controlul</h3>
+          <p class="mt-1.5 text-sm text-slate-300 leading-relaxed" data-i18n="step3Desc">Toate datele tale rămân 100% stocate local pe telefon, fără conturi externe sau abonamente recurente.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Functionalitati cheie -->
+  <section id="functii" class="border-t border-borderdark bg-cardbg/40 py-12 sm:py-16">
+    <div class="mx-auto max-w-4xl px-4 sm:px-6">
+      <div class="space-y-2 mb-8">
+        <div class="text-xs font-extrabold uppercase tracking-widest text-amberacc" data-i18n="featKicker">FUNCȚIONALITĂȚI CHEIE</div>
+        <h2 class="text-2xl font-extrabold text-white sm:text-4xl" data-i18n="featTitle">Totul organizat, fără foi de hârtie rătăcite</h2>
+        <p class="text-sm sm:text-base text-slate-300" data-i18n="featSubtitle">Creat pentru utilizare rapidă zi de zi, cu accent pe claritate, alerte la timp și simplitate.</p>
+      </div>
+
+      <div class="space-y-4">
+        <div class="rounded-2xl border border-borderdark bg-cardbg p-5">
+          <div class="text-2xl mb-2">🔔</div>
+          <h3 class="text-lg font-bold text-white" data-i18n="feat1Title">Alerte înainte de expirare</h3>
+          <p class="mt-1.5 text-sm text-slate-300 leading-relaxed" data-i18n="feat1Desc">Afli din timp când se apropie finalul unei garanții sau al unui termen limită, ca să poți reacționa înainte să fie prea târziu.</p>
+        </div>
+
+        <div class="rounded-2xl border border-borderdark bg-cardbg p-5">
+          <div class="text-2xl mb-2">🧾</div>
+          <h3 class="text-lg font-bold text-white" data-i18n="feat2Title">Evidență clară a produselor</h3>
+          <p class="mt-1.5 text-sm text-slate-300 leading-relaxed" data-i18n="feat2Desc">Notezi data achiziției, durata garanției, magazinul și detaliile importante într-o listă curată și ușor de parcurs.</p>
+        </div>
+
+        <div class="rounded-2xl border border-borderdark bg-cardbg p-5">
+          <div class="text-2xl mb-2">⚡</div>
+          <h3 class="text-lg font-bold text-white" data-i18n="feat3Title">Activare PRO instantă</h3>
+          <p class="mt-1.5 text-sm text-slate-300 leading-relaxed" data-i18n="feat3Desc">Introduci codul de forma PRO-XXXX-XXXX direct în aplicație pentru a debloca funcțiile PRO.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- De ce sa o folosesti -->
+  <section id="beneficii" class="border-t border-borderdark py-12 sm:py-16">
+    <div class="mx-auto max-w-4xl px-4 sm:px-6">
+      <div class="text-center space-y-2 mb-8">
+        <div class="text-xs font-extrabold uppercase tracking-widest text-emeraldacc" data-i18n="whyKicker">DE CE SĂ O FOLOSEȘTI</div>
+        <h2 class="text-2xl font-extrabold text-white sm:text-4xl" data-i18n="whyTitle">Siguranță și eficiență pe primul loc</h2>
+      </div>
+
+      <div class="space-y-4">
+        <div class="rounded-2xl border border-borderdark bg-cardbg p-5">
+          <div class="text-2xl mb-2">🔒</div>
+          <h3 class="text-lg font-bold text-white" data-i18n="why1Title">Confidențialitate Totală</h3>
+          <p class="mt-1.5 text-sm text-slate-300 leading-relaxed" data-i18n="why1Desc">Fără servere cloud, fără reclame invazive. Informațiile tale rămân strict pe dispozitivul tău.</p>
+        </div>
+
+        <div class="rounded-2xl border border-borderdark bg-cardbg p-5">
+          <div class="text-2xl mb-2">⏰</div>
+          <h3 class="text-lg font-bold text-white" data-i18n="why2Title">Alerte Inteligente</h3>
+          <p class="mt-1.5 text-sm text-slate-300 leading-relaxed" data-i18n="why2Desc">Te scapă de grija termenelor limită. Știi exact când expiră o garanție sau când trebuie să faci o revizie.</p>
+        </div>
+
+        <div class="rounded-2xl border border-borderdark bg-cardbg p-5">
+          <div class="text-2xl mb-2">📋</div>
+          <h3 class="text-lg font-bold text-white" data-i18n="why3Title">Organizare Simplificată</h3>
+          <p class="mt-1.5 text-sm text-slate-300 leading-relaxed" data-i18n="why3Desc">Garanții, bonuri și scadențe, toate într-un singur loc, ușor de găsit când ai nevoie de ele.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Adauga sau Scaneaza Documente -->
+  <section id="documente" class="border-t border-borderdark bg-cardbg/40 py-12 sm:py-16">
+    <div class="mx-auto max-w-4xl px-4 sm:px-6 space-y-6">
+      <div class="text-center space-y-2">
+        <div class="text-xs font-extrabold uppercase tracking-widest text-amberacc" data-i18n="docKicker">NOU PE DISPOZITIV</div>
+        <h2 class="text-2xl font-extrabold text-white sm:text-4xl" data-i18n="docTitle">Adaugă sau Scanează Documente</h2>
+        <p class="text-sm sm:text-base text-slate-300 max-w-xl mx-auto" data-i18n="docSubtitle">Înregistrează un abonament, bon sau garanție manual sau folosește scanarea nativă pentru extragere automată.</p>
+      </div>
+
+      <div class="rounded-3xl border border-borderdark bg-cardbg p-5 sm:p-7 space-y-5 shadow-xl">
+        <div>
+          <h3 class="text-lg font-bold text-white" data-i18n="manualTitle">Introducere Manuală</h3>
+          <p class="text-xs sm:text-sm text-slate-400 mt-0.5" data-i18n="manualDesc">Completează rapid câmpurile de mai jos și salvează local.</p>
+        </div>
+
+        <button type="button" onclick="focusDocForm()" class="w-full rounded-2xl bg-emeraldacc px-5 py-3.5 text-sm font-extrabold text-slate-950 hover:bg-emerald-400 transition">
+          + <span data-i18n="addManualBtn">Adaugă Manual</span>
+        </button>
+
+        <form id="doc-form" onsubmit="saveDocument(event)" class="space-y-4">
+          <div>
+            <label for="doc-name" class="block text-sm font-semibold text-slate-200 mb-1.5" data-i18n="docNameLabel">Denumire Abonament / Produs</label>
+            <input id="doc-name" type="text" required placeholder="Ex: Abonament TV / Laptop" class="w-full rounded-2xl border border-slate-700 bg-slatebg px-4 py-3 text-sm text-white placeholder-slate-500 focus:border-amberacc focus:outline-none" />
+          </div>
+
+          <div>
+            <label for="doc-store" class="block text-sm font-semibold text-slate-200 mb-1.5" data-i18n="docStoreLabel">Furnizor / Magazin</label>
+            <input id="doc-store" type="text" placeholder="Ex: Digi / eMAG" class="w-full rounded-2xl border border-slate-700 bg-slatebg px-4 py-3 text-sm text-white placeholder-slate-500 focus:border-amberacc focus:outline-none" />
+          </div>
+
+          <div>
+            <label for="doc-date" class="block text-sm font-semibold text-slate-200 mb-1.5" data-i18n="docDateLabel">Data Scadenței / Expirării</label>
+            <input id="doc-date" type="date" required class="w-full rounded-2xl border border-slate-700 bg-slatebg px-4 py-3 text-sm text-white focus:border-amberacc focus:outline-none" />
+          </div>
+
+          <div>
+            <label for="doc-amount" class="block text-sm font-semibold text-slate-200 mb-1.5" data-i18n="docAmountLabel">Suma / Valoare (RON)</label>
+            <input id="doc-amount" type="text" placeholder="Ex: 39.99" class="w-full rounded-2xl border border-slate-700 bg-slatebg px-4 py-3 text-sm text-white placeholder-slate-500 focus:border-amberacc focus:outline-none" />
+          </div>
+
+          <input id="doc-scan-input" type="file" accept="image/*" capture="environment" onchange="handleScanFile(this)" class="hidden" />
+
+          <button type="submit" class="w-full rounded-2xl bg-emeraldacc px-5 py-3.5 text-sm font-extrabold text-slate-950 hover:bg-emerald-400 transition">
+            ✓ <span data-i18n="saveDocBtn">Salvează Documentul</span>
+          </button>
+
+          <button type="button" onclick="triggerScanDocument()" class="w-full rounded-2xl bg-amberacc px-5 py-3.5 text-sm font-extrabold text-slate-950 hover:bg-amber-400 transition">
+            📷 <span data-i18n="scanDocBtn">Scanează Document</span>
+          </button>
+
+          <button type="button" onclick="sendToKeep()" class="w-full rounded-2xl border border-amberacc/40 bg-amberacc/10 px-5 py-3.5 text-sm font-bold text-amberacc hover:bg-amberacc/20 transition">
+            📝 <span data-i18n="sendKeepBtn">Trimite în Google Keep</span>
+          </button>
+        </form>
+
+        <div id="doc-status" class="hidden rounded-2xl border border-emeraldacc/30 bg-emeraldacc/10 px-4 py-3 text-xs sm:text-sm text-emerald-300"></div>
+
+        <!-- Setari alerte zile si sunet -->
+        <div class="rounded-2xl border border-borderdark bg-slatebg/80 p-4 space-y-3">
+          <div class="text-sm font-bold text-white" data-i18n="alertDaysTitle">Alerte înainte de expirare (zile):</div>
+          <div id="alert-days-group" class="grid grid-cols-5 gap-2">
+            <button type="button" data-days="1" onclick="selectAlertDays(1)" class="alert-day-btn rounded-xl border border-slate-700 bg-slate-800 py-2 text-sm font-bold text-slate-200 hover:bg-slate-700 transition">1</button>
+            <button type="button" data-days="2" onclick="selectAlertDays(2)" class="alert-day-btn rounded-xl border border-slate-700 bg-slate-800 py-2 text-sm font-bold text-slate-200 hover:bg-slate-700 transition">2</button>
+            <button type="button" data-days="3" onclick="selectAlertDays(3)" class="alert-day-btn rounded-xl border border-amberacc bg-amberacc/20 py-2 text-sm font-bold text-amberacc transition">3</button>
+            <button type="button" data-days="4" onclick="selectAlertDays(4)" class="alert-day-btn rounded-xl border border-slate-700 bg-slate-800 py-2 text-sm font-bold text-slate-200 hover:bg-slate-700 transition">4</button>
+            <button type="button" data-days="5" onclick="selectAlertDays(5)" class="alert-day-btn rounded-xl border border-slate-700 bg-slate-800 py-2 text-sm font-bold text-slate-200 hover:bg-slate-700 transition">5</button>
+          </div>
+
+          <button type="button" onclick="playAlertSound()" class="w-full rounded-xl border border-amberacc/40 bg-amberacc/10 px-4 py-2.5 text-sm font-bold text-amberacc hover:bg-amberacc/20 transition">
+            🔔 <span data-i18n="testSoundBtn">Testează sunetul</span>
+          </button>
+
+          <button type="button" onclick="cycleSoundPreset()" class="w-full rounded-xl border border-slate-700 bg-slate-800 px-4 py-2.5 text-sm font-semibold text-slate-200 hover:bg-slate-700 transition">
+            🎵 <span data-i18n="chooseSoundBtn">Alege sunetul</span>: <span id="sound-preset-label" class="text-amberacc">Clasic</span>
+          </button>
+        </div>
+
+        <!-- Lista documentelor salvate local -->
+        <div id="saved-docs-list" class="space-y-2.5"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Comparator Gratuit vs. PRO -->
+  <section id="preturi" class="border-t border-borderdark py-12 sm:py-16">
+    <div class="mx-auto max-w-4xl px-4 sm:px-6">
+      <div class="text-center space-y-2 mb-10">
+        <div class="text-xs font-extrabold uppercase tracking-widest text-emeraldacc" data-i18n="priceKicker">PLANURI TRANSPARENTE</div>
+        <h2 class="text-2xl font-extrabold text-white sm:text-4xl" data-i18n="priceTitle">Comparator Gratuit vs. PRO</h2>
+        <p class="text-sm sm:text-base text-slate-300 max-w-xl mx-auto" data-i18n="priceSubtitle">Începi gratuit pe Android, iar când vrei capacitate extinsă treci la PRO cu o singură plată.</p>
+      </div>
+
+      <div class="space-y-6 max-w-xl mx-auto">
+        <!-- Gratuit -->
+        <div class="rounded-3xl border border-borderdark bg-cardbg p-6">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="text-xl font-bold text-white" data-i18n="freeTitle">Gratuit</h3>
+            <span class="rounded-full bg-slate-800 px-3 py-1 text-xs font-semibold text-slate-300">Starter</span>
+          </div>
+          <div class="mt-4 flex items-baseline gap-2">
+            <span class="text-3xl font-extrabold text-white" data-i18n="freePrice">0 RON</span>
+            <span class="text-sm text-slate-400" data-i18n="freePeriod">pentru început</span>
+          </div>
+          <p class="mt-2.5 text-sm text-slate-300" data-i18n="freeDesc">Ideal pentru a testa aplicația și a-ți organiza primele garanții.</p>
+          <ul class="mt-5 space-y-2.5 text-sm text-slate-200">
+            <li class="flex items-start gap-2"><span class="text-emeraldacc font-bold">✓</span> <span data-i18n="freeB1">Evidență de bază a garanțiilor și alertelor</span></li>
+            <li class="flex items-start gap-2"><span class="text-emeraldacc font-bold">✓</span> <span data-i18n="freeB2">Interfață rapidă pe Android</span></li>
+            <li class="flex items-start gap-2"><span class="text-emeraldacc font-bold">✓</span> <span data-i18n="freeB3">Fără abonament lunar recurent</span></li>
+          </ul>
+          <a href="#documente" class="mt-6 block w-full rounded-2xl border border-slate-700 bg-slate-800/90 py-3 px-4 text-center text-sm font-bold text-white hover:bg-slate-700 transition" data-i18n="freeBtn">
+            Descarcă versiunea gratuită
+          </a>
+        </div>
+
+        <!-- PRO -->
+        <div class="rounded-3xl border-2 border-amberacc bg-cardbg p-6 shadow-xl shadow-amberacc/10">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="text-xl font-bold text-white">PRO</h3>
+            <span class="rounded-full bg-amberacc/15 px-3 py-1 text-xs font-bold text-amberacc border border-amberacc/30" data-i18n="proBadge">Plată unică</span>
+          </div>
+          <div class="mt-4 flex items-baseline gap-2">
+            <span class="text-3xl font-extrabold text-amberacc" data-i18n="proPrice">19,99 RON</span>
+            <span class="text-sm text-slate-400" data-i18n="proPeriod">o singură dată</span>
+          </div>
+          <p class="mt-2.5 text-sm text-slate-300" data-i18n="proDesc">Deblocare completă prin cod de licență PRO-XXXX-XXXX.</p>
+          <ul class="mt-5 space-y-2.5 text-sm text-slate-100">
+            <li class="flex items-start gap-2"><span class="text-amberacc font-bold">✓</span> <span data-i18n="proB1">Tot ce include varianta Gratuită</span></li>
+            <li class="flex items-start gap-2"><span class="text-amberacc font-bold">✓</span> <span data-i18n="proB2">Deblocare extinsă pentru garanții și alerte</span></li>
+            <li class="flex items-start gap-2"><span class="text-amberacc font-bold">✓</span> <span data-i18n="proB3">Cod de activare PRO-XXXX-XXXX validat local</span></li>
+          </ul>
+          <a id="pricing-stripe-btn" href="https://buy.stripe.com/00w7sN861aUb8n4aDK0oM00" target="_blank" rel="noopener noreferrer" onclick="handleStripeClick(event)" class="mt-6 block w-full rounded-2xl bg-amberacc py-3.5 px-4 text-center text-sm font-extrabold text-slate-950 hover:bg-amber-400 transition" data-i18n="proBtn">
+            Cumpără PRO — 19,99 RON
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Verificare & Generator Local -->
+  <section id="activare" class="border-t border-borderdark bg-cardbg/40 py-12 sm:py-16">
+    <div class="mx-auto max-w-4xl px-4 sm:px-6">
+      <div class="rounded-3xl border border-borderdark bg-cardbg p-5 sm:p-8 shadow-xl space-y-4">
+        <div class="inline-flex items-center gap-2 rounded-full bg-amberacc/10 px-3 py-1 text-xs font-bold text-amberacc">
+          <span data-i18n="valKicker">🧪 Verificare &amp; Generator Local</span>
+        </div>
+        <h2 class="text-2xl font-extrabold text-white sm:text-3xl" data-i18n="valTitle">Testează coduri PRO-XXXX-XXXX</h2>
+        <p class="text-sm text-slate-300" data-i18n="valDesc">
+          Validarea locală verifică formatul PRO-XXXX-XXXX și regula sumei ASCII a celor 8 caractere (sum % 7 === 0).
+        </p>
+
+        <input
+          id="code-input"
+          type="text"
+          maxlength="13"
+          placeholder="EX: PRO-ABCD-EFGH"
+          oninput="handleCodeInput(this)"
+          class="w-full rounded-2xl border border-slate-700 bg-slatebg px-4 py-3.5 font-mono text-base uppercase tracking-wider text-white placeholder-slate-500 focus:border-amberacc focus:outline-none"
+        />
+
+        <div class="space-y-3">
+          <button type="button" onclick="validateCurrentCode()" class="w-full rounded-2xl bg-emeraldacc px-5 py-3.5 text-sm font-extrabold text-slate-950 hover:bg-emerald-400 transition" data-i18n="valBtn">
+            Validează cod
+          </button>
+          <button type="button" onclick="generateAndFillCode()" class="w-full rounded-2xl border border-amberacc/40 bg-amberacc/10 px-5 py-3.5 text-sm font-bold text-amberacc hover:bg-amberacc/20 transition" data-i18n="genBtn">
+            Generează cod test
+          </button>
+          <button id="copy-code-btn" type="button" onclick="copyCurrentCode()" class="w-full rounded-2xl border border-slate-700 bg-slate-800 px-4 py-3 text-sm font-semibold text-slate-200 hover:bg-slate-700 transition" data-i18n="copyBtn">
+            Copiază
+          </button>
+        </div>
+
+        <div id="validation-result" class="hidden rounded-2xl border px-4 py-3 text-sm font-medium"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="border-t border-borderdark bg-slatebg py-8 text-center text-xs sm:text-sm text-slate-400">
+    <div class="mx-auto max-w-4xl px-4 space-y-2">
+      <div class="font-bold text-white">Garanții &amp; Alerte</div>
+      <div data-i18n="footerText">Aplicație Android pentru evidența garanțiilor și termenelor limită.</div>
+    </div>
+  </footer>
+
+  <script>
+    const APK_DOWNLOAD_URL = "https://github.com/agerge2006-afk/garantii-alerte/releases/download/v1.1.0/app-debug.apk";
+    const STRIPE_PAYMENT_LINK = "https://buy.stripe.com/00w7sN861aUb8n4aDK0oM00";
+    const PRO_WORKER_URL = "https://garantii-pro-worker.agerge2006.workers.dev";
+
+    const LANG_STORAGE_KEY = "garantii_site_lang";
+    const PRO_REF_STORAGE_KEY = "garantii_pro_ref";
+    const PRO_CODE_STORAGE_KEY = "garantii_pro_activated_code";
+    const DOCS_STORAGE_KEY = "garantii_docs_v1";
+    const PREFS_STORAGE_KEY = "garantii_alert_prefs_v1";
+
+    const SOUND_PRESETS = [
+      { id: "classic", name: "Clasic", freqs: [660, 880] },
+      { id: "chime", name: "Clopoțel", freqs: [523.25, 659.25, 783.99] },
+      { id: "urgent", name: "Urgent", freqs: [880, 587.33, 880] }
+    ];
+
+    const I18N = {
+      ro: {
+        pageTitle: "Garanții & Alerte — Nu mai pierde nicio garanție sau termen limită",
+        heroBadge: "Android • Date locale • Fără cont",
+        heroTitle: "Nu mai pierde nicio garanție sau termen limită.",
+        heroSubtitle: "Ține evidența tuturor garanțiilor, bonurilor, facturilor și abonamentelor într-un singur loc pe telefonul tău Android. Primești alerte înainte să expire, rapid și fără bătăi de cap.",
+        downloadApkBtn: "⬇️ Descarcă APK (Android)",
+        unlockProBtn: "⚡ Deblochează PRO — 19,99 RON",
+        stat1Title: "100% Local",
+        stat1Sub: "Control deplin pe telefon",
+        stat2Title: "19,99 RON",
+        stat2Sub: "Plată unică PRO",
+        stat3Sub: "Activare instantă",
+        mockupLabel: "PANOU RAPID",
+        mockupAppName: "Garanții & Alerte",
+        badgeFree: "GRATUIT",
+        badgePro: "PRO ACTIV",
+        mockItem1Title: 'Laptop Ultrabook 14"',
+        mockItem1Meta: "Garanție 24 luni • Expiră în 3 zile",
+        mockBadgeAlert: "Alertă",
+        mockItem2Title: "Espressor Automat",
+        mockItem2Meta: "Garanție 36 luni • Activă",
+        mockItem3Title: "Poliță / Revizie / Bon",
+        mockItem3Meta: "Memento automat înainte de termen",
+        mockBadgeTerm: "Termen",
+        mockupFooter: "Previzualizare mobilă • Cod testat:",
+        stepsKicker: "SIMPLITATE ÎN 3 PAȘI",
+        stepsTitle: "Cum funcționează aplicația",
+        stepsSubtitle: "Organizată intuitiv, fără setări complicate, ca să îți poți înregistra produsele în câteva secunde.",
+        step1Title: "Adaugi produsul",
+        step1Desc: "Scrii numele, magazinul, data achiziției și durata garanției. Opțional, poți atașa o poză a bonului fiscal.",
+        step2Title: "Urmezi alertele",
+        step2Desc: "Primești notificări automate înainte să expire garanția sau data scadentă, ca să poți acționa din timp.",
+        step3Title: "Păstrezi controlul",
+        step3Desc: "Toate datele tale rămân 100% stocate local pe telefon, fără conturi externe sau abonamente recurente.",
+        featKicker: "FUNCȚIONALITĂȚI CHEIE",
+        featTitle: "Totul organizat, fără foi de hârtie rătăcite",
+        featSubtitle: "Creat pentru utilizare rapidă zi de zi, cu accent pe claritate, alerte la timp și simplitate.",
+        feat1Title: "Alerte înainte de expirare",
+        feat1Desc: "Afli din timp când se apropie finalul unei garanții sau al unui termen limită, ca să poți reacționa înainte să fie prea târziu.",
+        feat2Title: "Evidență clară a produselor",
+        feat2Desc: "Notezi data achiziției, durata garanției, magazinul și detaliile importante într-o listă curată și ușor de parcurs.",
+        feat3Title: "Activare PRO instantă",
+        feat3Desc: "Introduci codul de forma PRO-XXXX-XXXX direct în aplicație pentru a debloca funcțiile PRO.",
+        whyKicker: "DE CE SĂ O FOLOSEȘTI",
+        whyTitle: "Siguranță și eficiență pe primul loc",
+        why1Title: "Confidențialitate Totală",
+        why1Desc: "Fără servere cloud, fără reclame invazive. Informațiile tale rămân strict pe dispozitivul tău.",
+        why2Title: "Alerte Inteligente",
+        why2Desc: "Te scapă de grija termenelor limită. Știi exact când expiră o garanție sau când trebuie să faci o revizie.",
+        why3Title: "Organizare Simplificată",
+        why3Desc: "Garanții, bonuri și scadențe, toate într-un singur loc, ușor de găsit când ai nevoie de ele.",
+        docKicker: "NOU PE DISPOZITIV",
+        docTitle: "Adaugă sau Scanează Documente",
+        docSubtitle: "Înregistrează un abonament, bon sau garanție manual sau folosește scanarea nativă pentru extragere automată.",
+        manualTitle: "Introducere Manuală",
+        manualDesc: "Completează rapid câmpurile de mai jos și salvează local.",
+        addManualBtn: "Adaugă Manual",
+        docNameLabel: "Denumire Abonament / Produs",
+        docStoreLabel: "Furnizor / Magazin",
+        docDateLabel: "Data Scadenței / Expirării",
+        docAmountLabel: "Suma / Valoare (RON)",
+        saveDocBtn: "Salvează Documentul",
+        scanDocBtn: "Scanează Document",
+        sendKeepBtn: "Trimite în Google Keep",
+        alertDaysTitle: "Alerte înainte de expirare (zile):",
+        testSoundBtn: "Testează sunetul",
+        chooseSoundBtn: "Alege sunetul",
+        priceKicker: "PLANURI TRANSPARENTE",
+        priceTitle: "Comparator Gratuit vs. PRO",
+        priceSubtitle: "Începi gratuit pe Android, iar când vrei capacitate extinsă treci la PRO cu o singură plată.",
+        freeTitle: "Gratuit",
+        freePrice: "0 RON",
+        freePeriod: "pentru început",
+        freeDesc: "Ideal pentru a testa aplicația și a-ți organiza primele garanții.",
+        freeB1: "Evidență de bază a garanțiilor și alertelor",
+        freeB2: "Interfață rapidă pe Android",
+        freeB3: "Fără abonament lunar recurent",
+        freeBtn: "Descarcă versiunea gratuită",
+        proBadge: "Plată unică",
+        proPrice: "19,99 RON",
+        proPeriod: "o singură dată",
+        proDesc: "Deblocare completă prin cod de licență PRO-XXXX-XXXX.",
+        proB1: "Tot ce include varianta Gratuită",
+        proB2: "Deblocare extinsă pentru garanții și alerte",
+        proB3: "Cod de activare PRO-XXXX-XXXX validat local",
+        proBtn: "Cumpără PRO — 19,99 RON",
+        valKicker: "🧪 Verificare & Generator Local",
+        valTitle: "Testează coduri PRO-XXXX-XXXX",
+        valDesc: "Validarea locală verifică formatul PRO-XXXX-XXXX și regula sumei ASCII a celor 8 caractere (sum % 7 === 0).",
+        valBtn: "Validează cod",
+        genBtn: "Generează cod test",
+        copyBtn: "Copiază",
+        copiedBtn: "Copiat ✓",
+        footerText: "Aplicație Android pentru evidența garanțiilor și termenelor limită.",
+        errFormat: "Format invalid. Folosește modelul PRO-XXXX-XXXX (8 caractere alfanumerice).",
+        errSum: (sum, rem) => `Suma ASCII este ${sum}, iar ${sum} % 7 = ${rem} (trebuie să fie 0).`,
+        okCode: (sum) => `Cod valid! Suma ASCII (${sum}) este divizibilă cu 7.`,
+        apkMissing: "Linkul APK nu este setat.",
+        stripeMissing: "Linkul Stripe Payment Link nu este setat."
+      },
+      en: {
+        pageTitle: "Warranties & Alerts — Never miss a warranty or deadline",
+        heroBadge: "Android • Local data • No account",
+        heroTitle: "Never miss a warranty or deadline again.",
+        heroSubtitle: "Keep track of all your warranties, receipts, invoices, and subscriptions in one place on your Android phone. Get reminders before they expire, fast and hassle-free.",
+        downloadApkBtn: "⬇️ Download APK (Android)",
+        unlockProBtn: "⚡ Unlock PRO — 19.99 RON",
+        stat1Title: "100% Local",
+        stat1Sub: "Full control on your phone",
+        stat2Title: "19.99 RON",
+        stat2Sub: "One-time PRO payment",
+        stat3Sub: "Instant activation",
+        mockupLabel: "QUICK VIEW",
+        mockupAppName: "Warranties & Alerts",
+        badgeFree: "FREE",
+        badgePro: "PRO ACTIVE",
+        mockItem1Title: 'Laptop Ultrabook 14"',
+        mockItem1Meta: "24-month warranty • Expires in 3 days",
+        mockBadgeAlert: "Alert",
+        mockItem2Title: "Automatic Espresso Machine",
+        mockItem2Meta: "36-month warranty • Active",
+        mockItem3Title: "Policy / Service / Receipt",
+        mockItem3Meta: "Automatic reminder before due date",
+        mockBadgeTerm: "Deadline",
+        mockupFooter: "Mobile preview • Tested code:",
+        stepsKicker: "SIMPLICITY IN 3 STEPS",
+        stepsTitle: "How the app works",
+        stepsSubtitle: "Intuitively organized, no complicated settings, so you can register items in seconds.",
+        step1Title: "Add the item",
+        step1Desc: "Enter name, store, purchase date, and warranty period. Optionally attach a receipt photo.",
+        step2Title: "Follow alerts",
+        step2Desc: "Get automatic notifications before warranty or due date expires so you can act on time.",
+        step3Title: "Stay in control",
+        step3Desc: "All your data stays 100% local on your phone, with no external accounts or recurring subscriptions.",
+        featKicker: "KEY FEATURES",
+        featTitle: "Everything organized, no lost paper slips",
+        featSubtitle: "Built for fast everyday use with focus on clarity, timely alerts, and simplicity.",
+        feat1Title: "Alerts before expiration",
+        feat1Desc: "Know in advance when a warranty or deadline is approaching so you can act before it is too late.",
+        feat2Title: "Clear item tracking",
+        feat2Desc: "Record purchase date, warranty duration, store, and key details in a clean, easy-to-scan list.",
+        feat3Title: "Instant PRO activation",
+        feat3Desc: "Enter a PRO-XXXX-XXXX code directly in the app to unlock PRO features.",
+        whyKicker: "WHY USE IT",
+        whyTitle: "Safety and efficiency first",
+        why1Title: "Total Privacy",
+        why1Desc: "No cloud servers, no intrusive ads. Your data stays strictly on your device.",
+        why2Title: "Smart Alerts",
+        why2Desc: "Takes away deadline stress. Know when a warranty expires or when service is due.",
+        why3Title: "Simplified Organization",
+        why3Desc: "Warranties, receipts, and due dates in one place, easy to find whenever needed.",
+        docKicker: "NEW ON DEVICE",
+        docTitle: "Add or Scan Documents",
+        docSubtitle: "Log a subscription, receipt, or warranty manually or use native scanning for automatic extraction.",
+        manualTitle: "Manual Entry",
+        manualDesc: "Fill in the fields below quickly and save locally.",
+        addManualBtn: "Add Manually",
+        docNameLabel: "Subscription / Product Name",
+        docStoreLabel: "Provider / Store",
+        docDateLabel: "Expiration / Due Date",
+        docAmountLabel: "Amount / Value (RON)",
+        saveDocBtn: "Save Document",
+        scanDocBtn: "Scan Document",
+        sendKeepBtn: "Send to Google Keep",
+        alertDaysTitle: "Alerts before expiration (days):",
+        testSoundBtn: "Test sound",
+        chooseSoundBtn: "Choose sound",
+        priceKicker: "TRANSPARENT PLANS",
+        priceTitle: "Free vs. PRO Comparison",
+        priceSubtitle: "Start free on Android, and upgrade to PRO with a single payment when you want extended capacity.",
+        freeTitle: "Free",
+        freePrice: "0 RON",
+        freePeriod: "to get started",
+        freeDesc: "Ideal for trying the app and organizing your first warranties.",
+        freeB1: "Basic warranty and alert tracking",
+        freeB2: "Fast Android interface",
+        freeB3: "No recurring monthly subscription",
+        freeBtn: "Download free version",
+        proBadge: "One-time",
+        proPrice: "19.99 RON",
+        proPeriod: "one-time payment",
+        proDesc: "Full unlock via a PRO-XXXX-XXXX license code.",
+        proB1: "Everything in the Free plan",
+        proB2: "Extended capacity for warranties and alerts",
+        proB3: "Locally validated PRO-XXXX-XXXX activation code",
+        proBtn: "Buy PRO — 19.99 RON",
+        valKicker: "🧪 Local Checker & Generator",
+        valTitle: "Test PRO-XXXX-XXXX codes",
+        valDesc: "Local validation checks the PRO-XXXX-XXXX format and the ASCII sum rule of the 8 characters (sum % 7 === 0).",
+        valBtn: "Validate code",
+        genBtn: "Generate test code",
+        copyBtn: "Copy",
+        copiedBtn: "Copied ✓",
+        footerText: "Android app for tracking warranties and deadlines.",
+        errFormat: "Invalid format. Use PRO-XXXX-XXXX (8 alphanumeric characters).",
+        errSum: (sum, rem) => `ASCII sum is ${sum}, and ${sum} % 7 = ${rem} (must be 0).`,
+        okCode: (sum) => `Valid code! ASCII sum (${sum}) is divisible by 7.`,
+        apkMissing: "APK download link is not set.",
+        stripeMissing: "Stripe Payment Link is not set."
+      }
+    };
+
+    let currentLang = localStorage.getItem(LANG_STORAGE_KEY) === "en" ? "en" : "ro";
+    let lastValidationState = null;
+
+    function loadPrefs() {
+      try {
+        return JSON.parse(localStorage.getItem(PREFS_STORAGE_KEY)) || { alertDays: 3, soundIndex: 0 };
+      } catch {
+        return { alertDays: 3, soundIndex: 0 };
+      }
+    }
+
+    let alertPrefs = loadPrefs();
+
+    function savePrefs() {
+      localStorage.setItem(PREFS_STORAGE_KEY, JSON.stringify(alertPrefs));
+    }
+
+    function tr() {
+      return I18N[currentLang] || I18N.ro;
+    }
+
+    function setLanguage(lang) {
+      currentLang = lang === "en" ? "en" : "ro";
+      localStorage.setItem(LANG_STORAGE_KEY, currentLang);
+      applySiteLanguage();
+    }
+
+    function applySiteLanguage() {
+      const dict = tr();
+      document.documentElement.lang = currentLang;
+      document.title = dict.pageTitle;
+
+      const btnRo = document.getElementById("btn-lang-ro");
+      const btnEn = document.getElementById("btn-lang-en");
+      if (btnRo && btnEn) {
+        if (currentLang === "en") {
+          btnEn.className = "rounded-lg px-2 py-1 text-slate-950 bg-slate-200 transition";
+          btnRo.className = "rounded-lg px-2 py-1 text-slate-300 hover:text-white transition";
+        } else {
+          btnRo.className = "rounded-lg px-2 py-1 text-slate-950 bg-slate-200 transition";
+          btnEn.className = "rounded-lg px-2 py-1 text-slate-300 hover:text-white transition";
+        }
+      }
+
+      document.querySelectorAll("[data-i18n]").forEach((el) => {
+        const key = el.getAttribute("data-i18n");
+        if (typeof dict[key] === "string") {
+          el.textContent = dict[key];
+        }
+      });
+
+      const preset = SOUND_PRESETS[alertPrefs.soundIndex % SOUND_PRESETS.length];
+      const soundLbl = document.getElementById("sound-preset-label");
+      if (soundLbl) soundLbl.textContent = preset.name;
+
+      const box = document.getElementById("validation-result");
+      const badge = document.getElementById("mockup-badge");
+      if (box && box.classList.contains("hidden") && badge) {
+        badge.textContent = dict.badgeFree;
+      } else if (lastValidationState !== null) {
+        const code = document.getElementById("code-input").value.trim().toUpperCase();
+        const res = isValidProCode(code);
+        showResult(res.valid, res.reason);
+      }
+    }
+
+    const CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+
+    function asciiSum8(code) {
+      const match = /^PRO-([A-Z0-9]{4})-([A-Z0-9]{4})$/.exec(code.trim().toUpperCase());
+      if (!match) return null;
+      const eight = match[1] + match[2];
+      let sum = 0;
+      for (let i = 0; i < eight.length; i++) {
+        sum += eight.charCodeAt(i);
+      }
+      return { sum, eight };
+    }
+
+    function isValidProCode(code) {
+      const dict = tr();
+      const parsed = asciiSum8(code);
+      if (!parsed) {
+        return { valid: false, reason: dict.errFormat };
+      }
+      if (parsed.sum % 7 !== 0) {
+        return { valid: false, reason: dict.errSum(parsed.sum, parsed.sum % 7) };
+      }
+      return { valid: true, reason: dict.okCode(parsed.sum) };
+    }
+
+    function generateValidProCode() {
+      for (let attempt = 0; attempt < 400; attempt++) {
+        const first7 = [];
+        let sum7 = 0;
+        for (let i = 0; i < 7; i++) {
+          const ch = CHARS[Math.floor(Math.random() * CHARS.length)];
+          first7.push(ch);
+          sum7 += ch.charCodeAt(0);
+        }
+        for (let j = 0; j < CHARS.length; j++) {
+          const candidate = CHARS[j];
+          if ((sum7 + candidate.charCodeAt(0)) % 7 === 0) {
+            const all8 = first7.join("") + candidate;
+            return `PRO-${all8.slice(0, 4)}-${all8.slice(4, 8)}`;
+          }
+        }
+      }
+      return "PRO-2222-2222";
+    }
+
+    function showResult(isOk, message) {
+      const dict = tr();
+      const box = document.getElementById("validation-result");
+      const badge = document.getElementById("mockup-badge");
+      lastValidationState = isOk;
+
+      box.classList.remove(
+        "hidden",
+        "border-emeraldacc/40",
+        "bg-emeraldacc/10",
+        "text-emerald-300",
+        "border-rose-500/40",
+        "bg-rose-500/10",
+        "text-rose-300"
+      );
+
+      if (isOk) {
+        box.classList.add("border-emeraldacc/40", "bg-emeraldacc/10", "text-emerald-300");
+        badge.textContent = dict.badgePro;
+        badge.className = "shrink-0 whitespace-nowrap rounded-full bg-emeraldacc/15 px-3 py-1 text-xs font-bold text-emeraldacc border border-emeraldacc/30";
+      } else {
+        box.classList.add("border-rose-500/40", "bg-rose-500/10", "text-rose-300");
+        badge.textContent = dict.badgeFree;
+        badge.className = "shrink-0 whitespace-nowrap rounded-full bg-slate-800 px-3 py-1 text-xs font-semibold text-slate-300 border border-slate-700";
+      }
+
+      box.textContent = message;
+    }
+
+    function handleCodeInput(inputEl) {
+      const dict = tr();
+      inputEl.value = inputEl.value.toUpperCase();
+      const code = inputEl.value.trim();
+      document.getElementById("mockup-code").textContent = code || "—";
+      if (!code) {
+        lastValidationState = null;
+        localStorage.removeItem(PRO_CODE_STORAGE_KEY);
+        const box = document.getElementById("validation-result");
+        const badge = document.getElementById("mockup-badge");
+        box.classList.add("hidden");
+        badge.textContent = dict.badgeFree;
+        badge.className = "shrink-0 whitespace-nowrap rounded-full bg-slate-800 px-3 py-1 text-xs font-semibold text-slate-300 border border-slate-700";
+      }
+    }
+
+    function validateCurrentCode() {
+      const input = document.getElementById("code-input");
+      const code = input.value.trim().toUpperCase();
+      input.value = code;
+      document.getElementById("mockup-code").textContent = code || "—";
+      const res = isValidProCode(code);
+      if (res.valid) {
+        localStorage.setItem(PRO_CODE_STORAGE_KEY, code);
+      }
+      showResult(res.valid, res.reason);
+    }
+
+    function generateAndFillCode() {
+      const code = generateValidProCode();
+      const input = document.getElementById("code-input");
+      input.value = code;
+      document.getElementById("mockup-code").textContent = code;
+      validateCurrentCode();
+    }
+
+    async function copyCurrentCode() {
+      const dict = tr();
+      const input = document.getElementById("code-input");
+      const btn = document.getElementById("copy-code-btn");
+      const code = input.value.trim().toUpperCase();
+      if (!code) return;
+
+      try {
+        await navigator.clipboard.writeText(code);
+        btn.textContent = dict.copiedBtn;
+        setTimeout(() => { btn.textContent = tr().copyBtn; }, 1500);
+      } catch {
+        input.select();
+        document.execCommand("copy");
+      }
+    }
+
+    function getOrCreateProRef() {
+      let ref = localStorage.getItem(PRO_REF_STORAGE_KEY);
+      if (!ref) {
+        ref = "ref_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 8);
+        localStorage.setItem(PRO_REF_STORAGE_KEY, ref);
+      }
+      return ref;
+    }
+
+    function activateProCodeLocally(code) {
+      const cleanCode = String(code || "").trim().toUpperCase();
+      const res = isValidProCode(cleanCode);
+      if (!res.valid) return false;
+
+      localStorage.setItem(PRO_CODE_STORAGE_KEY, cleanCode);
+      const input = document.getElementById("code-input");
+      const mockupCode = document.getElementById("mockup-code");
+      if (input) input.value = cleanCode;
+      if (mockupCode) mockupCode.textContent = cleanCode;
+      showResult(true, res.reason);
+      return true;
+    }
+
+    function handleApkClick(event) {
+      if (!APK_DOWNLOAD_URL) {
+        event.preventDefault();
+        alert(tr().apkMissing);
+        return;
+      }
+      event.preventDefault();
+      window.open(APK_DOWNLOAD_URL, "_blank", "noopener,noreferrer");
+    }
+
+    async function handleStripeClick(event) {
+      if (!PRO_WORKER_URL) {
+        if (!STRIPE_PAYMENT_LINK || STRIPE_PAYMENT_LINK === "STRIPE_PAYMENT_LINK_PLACEHOLDER") {
+          event.preventDefault();
+          alert(tr().stripeMissing);
+        }
+        return;
+      }
+
+      event.preventDefault();
+      const ref = getOrCreateProRef();
+      const returnUrl = window.location.origin + window.location.pathname;
+
+      try {
+        const resp = await fetch(`${PRO_WORKER_URL}/create-checkout`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ ref, returnUrl })
+        });
+        const data = await resp.json();
+        if (resp.ok && data?.url) {
+          window.location.href = data.url;
+          return;
+        }
+      } catch {
+        // fallback la linkul direct Stripe
+      }
+
+      if (STRIPE_PAYMENT_LINK && STRIPE_PAYMENT_LINK !== "STRIPE_PAYMENT_LINK_PLACEHOLDER") {
+        window.open(STRIPE_PAYMENT_LINK, "_blank", "noopener,noreferrer");
+      } else {
+        alert(tr().stripeMissing);
+      }
+    }
+
+    async function checkPaidRefAndActivate(ref, retries = 6) {
+      if (!ref || !PRO_WORKER_URL) return;
+      for (let i = 0; i < retries; i++) {
+        try {
+          const resp = await fetch(`${PRO_WORKER_URL}/check-pro?ref=${encodeURIComponent(ref)}`);
+          if (resp.ok) {
+            const data = await resp.json();
+            if (data?.active) {
+              activateProCodeLocally(data.code || generateValidProCode());
+              return;
+            }
+          }
+        } catch {}
+        await new Promise((r) => setTimeout(r, 1000));
+      }
+    }
+
+    function loadDocs() {
+      try {
+        return JSON.parse(localStorage.getItem(DOCS_STORAGE_KEY)) || [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveDocs(docs) {
+      localStorage.setItem(DOCS_STORAGE_KEY, JSON.stringify(docs));
+    }
+
+    function setDocStatus(msg) {
+      const el = document.getElementById("doc-status");
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.remove("hidden");
+    }
+
+    function focusDocForm() {
+      const inp = document.getElementById("doc-name");
+      if (inp) inp.focus();
+    }
+
+    function triggerScanDocument() {
+      const inp = document.getElementById("doc-scan-input");
+      if (inp) inp.click();
+    }
+
+    function handleScanFile(inputEl) {
+      const file = inputEl.files && inputEl.files[0];
+      if (!file) return;
+      const baseName = file.name.replace(/\.[^.]+$/, "").replace(/[_-]+/g, " ");
+      const nameInput = document.getElementById("doc-name");
+      if (nameInput && !nameInput.value.trim()) {
+        nameInput.value = baseName || "Document scanat";
+      }
+      setDocStatus(`Imagine selectată (${file.name}). Verifică câmpurile și apasă „Salvează Documentul”.`);
+    }
+
+    function saveDocument(event) {
+      event.preventDefault();
+      const name = document.getElementById("doc-name").value.trim();
+      const store = document.getElementById("doc-store").value.trim();
+      const date = document.getElementById("doc-date").value;
+      const amount = document.getElementById("doc-amount").value.trim();
+      if (!name || !date) return;
+
+      const docs = loadDocs();
+      docs.push({
+        id: String(Date.now()),
+        name,
+        store,
+        date,
+        amount,
+        alertDays: alertPrefs.alertDays
+      });
+      saveDocs(docs);
+      renderDocs();
+      document.getElementById("doc-form").reset();
+      setDocStatus(`Salvat local: ${name} (${date}).`);
+    }
+
+    function deleteDocument(id) {
+      const updated = loadDocs().filter((d) => d.id !== id);
+      saveDocs(updated);
+      renderDocs();
+    }
+
+    function sendToKeep() {
+      const name = document.getElementById("doc-name").value.trim() || "Garanție / Abonament";
+      const store = document.getElementById("doc-store").value.trim();
+      const date = document.getElementById("doc-date").value;
+      const amount = document.getElementById("doc-amount").value.trim();
+      const summary = [
+        `Garanții & Alerte: ${name}`,
+        store ? `Furnizor/Magazin: ${store}` : "",
+        date ? `Expiră la: ${date}` : "",
+        amount ? `Valoare: ${amount} RON` : ""
+      ].filter(Boolean).join(" | ");
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(summary).catch(() => {});
+      }
+      setDocStatus(`Detaliile au fost copiate pentru Google Keep: ${summary}`);
+    }
+
+    function selectAlertDays(days) {
+      alertPrefs.alertDays = days;
+      savePrefs();
+      renderAlertDaysUI();
+      setDocStatus(`Alertă setată la ${days} zile înainte de expirare.`);
+    }
+
+    function renderAlertDaysUI() {
+      document.querySelectorAll(".alert-day-btn").forEach((btn) => {
+        const d = Number(btn.getAttribute("data-days"));
+        if (d === alertPrefs.alertDays) {
+          btn.className = "alert-day-btn rounded-xl border border-amberacc bg-amberacc/20 py-2 text-sm font-bold text-amberacc transition";
+        } else {
+          btn.className = "alert-day-btn rounded-xl border border-slate-700 bg-slate-800 py-2 text-sm font-bold text-slate-200 hover:bg-slate-700 transition";
+        }
+      });
+    }
+
+    function cycleSoundPreset() {
+      alertPrefs.soundIndex = (alertPrefs.soundIndex + 1) % SOUND_PRESETS.length;
+      savePrefs();
+      const preset = SOUND_PRESETS[alertPrefs.soundIndex];
+      const lbl = document.getElementById("sound-preset-label");
+      if (lbl) lbl.textContent = preset.name;
+      playAlertSound();
+    }
+
+    function playAlertSound() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const preset = SOUND_PRESETS[alertPrefs.soundIndex % SOUND_PRESETS.length];
+        preset.freqs.forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.value = freq;
+          gain.gain.value = 0.08;
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          const start = ctx.currentTime + idx * 0.14;
+          osc.start(start);
+          osc.stop(start + 0.12);
+        });
+      } catch {}
+    }
+
+    function renderDocs() {
+      const container = document.getElementById("saved-docs-list");
+      if (!container) return;
+      const docs = loadDocs().sort((a, b) => a.date.localeCompare(b.date));
+      if (!docs.length) {
+        container.innerHTML = "";
+        return;
+      }
+
+      container.innerHTML = docs.map((d) => `
+        <div class="flex items-center justify-between gap-3 rounded-2xl border border-borderdark bg-slatebg/90 px-4 py-3">
+          <div class="min-w-0">
+            <div class="text-sm font-bold text-white truncate">${escapeHtml(d.name)}</div>
+            <div class="text-xs text-slate-400">
+              ${d.store ? escapeHtml(d.store) + " • " : ""}Expiră: ${escapeHtml(d.date)}${d.amount ? " • " + escapeHtml(d.amount) + " RON" : ""}
+            </div>
+          </div>
+          <button type="button" onclick="deleteDocument('${d.id}')" class="shrink-0 rounded-xl border border-slate-700 bg-slate-800 px-3 py-1.5 text-xs font-semibold text-slate-200 hover:bg-slate-700">
+            Șterge
+          </button>
+        </div>
+      `).join("");
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;");
+    }
+
+    renderAlertDaysUI();
+    renderDocs();
+    applySiteLanguage();
+
+    (function initProAutoFlow() {
+      const savedCode = localStorage.getItem(PRO_CODE_STORAGE_KEY);
+      if (savedCode && isValidProCode(savedCode).valid) {
+        activateProCodeLocally(savedCode);
+      }
+
+      const params = new URLSearchParams(window.location.search);
+      const paidRefParam = params.get("paid_ref");
+      const storedRef = localStorage.getItem(PRO_REF_STORAGE_KEY);
+
+      if (paidRefParam) {
+        localStorage.setItem(PRO_REF_STORAGE_KEY, paidRefParam);
+        checkPaidRefAndActivate(paidRefParam);
+      } else if (storedRef && !savedCode) {
+        checkPaidRefAndActivate(storedRef, 1);
+      }
+    })();
+  </script>
+</body>
+</html>
