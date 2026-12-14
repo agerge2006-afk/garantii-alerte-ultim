@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Garanții &amp; Alerte — Nu mai pierde nicio garanție sau termen limită</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
   <script>
     tailwind.config = {
       darkMode: 'class',
@@ -972,15 +973,100 @@
       if (inp) inp.click();
     }
 
-    function handleScanFile(inputEl) {
+    function parseIsoDateFromText(text) {
+      const clean = String(text || "");
+      // Prioritate: dată asociată cu scadență / expirare / limită
+      const dueMatch = /(?:scaden[țt][aă]|expir[aă](?:re)?|termen(?:\s+limit[aă])?)[^\d]{0,25}(\d{1,2})[./-](\d{1,2})[./-](\d{4})/i.exec(clean);
+      const anyMatch = dueMatch || /(\d{1,2})[./-](\d{1,2})[./-](\d{4})/.exec(clean);
+      if (!anyMatch) return "";
+      const day = String(anyMatch[1]).padStart(2, "0");
+      const month = String(anyMatch[2]).padStart(2, "0");
+      const year = anyMatch[3];
+      return `${year}-${month}-${day}`;
+    }
+
+    function parseStoreFromText(text) {
+      const clean = String(text || "");
+      const known = ["Hidroelectrica", "eMAG", "Digi", "Orange", "Vodafone", "PPC", "Enel", "Engie", "Altex", "Flanco", "Dedeman", "IKEA"];
+      for (const name of known) {
+        if (new RegExp(`\\b${name}\\b`, "i").test(clean)) {
+          return name;
+        }
+      }
+      const furnizorMatch = /furnizor[^\n:]*[:\s]+([A-ZĂÂÎȘȚ0-9 .&-]{3,40})/i.exec(clean);
+      return furnizorMatch ? furnizorMatch[1].trim() : "";
+    }
+
+    function parseAmountFromText(text) {
+      const clean = String(text || "");
+      // Caută total de plată / sumă de plată urmată de număr cu virgulă sau punct
+      const totalMatch = /(?:total\s+de\s+plat[aă](?:\s+cont\s+contract)?|de\s+plat[aă]|sum[aă]|valoare)[^\d\n]{0,45}(\d{1,6}(?:[.,]\d{1,2}))\s*(?:lei|ron)?/i.exec(clean);
+      if (totalMatch) {
+        return totalMatch[1].replace(",", ".");
+      }
+      const leiMatches = [...clean.matchAll(/(\d{1,6}[.,]\d{2})\s*(?:lei|ron)/gi)];
+      if (leiMatches.length) {
+        return leiMatches[leiMatches.length - 1][1].replace(",", ".");
+      }
+      return "";
+    }
+
+    async function handleScanFile(inputEl) {
       const file = inputEl.files && inputEl.files[0];
       if (!file) return;
-      const baseName = file.name.replace(/\.[^.]+$/, "").replace(/[_-]+/g, " ");
+
       const nameInput = document.getElementById("doc-name");
-      if (nameInput && !nameInput.value.trim()) {
-        nameInput.value = baseName || "Document scanat";
+      const storeInput = document.getElementById("doc-store");
+      const dateInput = document.getElementById("doc-date");
+      const amountInput = document.getElementById("doc-amount");
+
+      const invoiceMatch = /factur[aă]\s+seria\s+[a-z0-9]+\s+nr\.?\s*(\d+)/i;
+
+      if (typeof Tesseract === "undefined" || typeof Tesseract.recognize !== "function") {
+        const baseName = file.name.replace(/\.[^.]+$/, "").replace(/[_-]+/g, " ");
+        if (nameInput && !nameInput.value.trim()) nameInput.value = baseName || "Document scanat";
+        setDocStatus(`Imagine selectată (${file.name}). OCR indisponibil offline — completează câmpurile manual.`);
+        return;
       }
-      setDocStatus(`Imagine selectată (${file.name}). Verifică câmpurile și apasă „Salvează Documentul”.`);
+
+      setDocStatus(`Se scanează textul din imaginea ${file.name}...`);
+
+      try {
+        const result = await Tesseract.recognize(file, "ron+eng", {
+          logger: (m) => {
+            if (m && m.status === "recognizing text" && typeof m.progress === "number") {
+              setDocStatus(`Recunoaștere text (${Math.round(m.progress * 100)}%)...`);
+            }
+          }
+        });
+
+        const rawText = (result && result.data && result.data.text) ? result.data.text : "";
+        const store = parseStoreFromText(rawText);
+        const dateIso = parseIsoDateFromText(rawText);
+        const amount = parseAmountFromText(rawText);
+        const invNum = invoiceMatch.exec(rawText);
+
+        if (nameInput) {
+          if (store && invNum) {
+            nameInput.value = `Factură ${store} ${invNum[1]}`;
+          } else if (store) {
+            nameInput.value = `Document ${store}`;
+          } else if (!nameInput.value.trim()) {
+            nameInput.value = file.name.replace(/\.[^.]+$/, "").replace(/[_-]+/g, " ") || "Document scanat";
+          }
+        }
+        if (storeInput && store) storeInput.value = store;
+        if (dateInput && dateIso) dateInput.value = dateIso;
+        if (amountInput && amount) amountInput.value = amount;
+
+        setDocStatus(
+          `OCR finalizat. Verifică datele extrase (${store || "furnizor neidentificat"}, ${dateIso || "dată neidentificată"}, ${amount ? amount + " RON" : "sumă neidentificată"}) și apasă „Salvează Documentul”.`
+        );
+      } catch {
+        const baseName = file.name.replace(/\.[^.]+$/, "").replace(/[_-]+/g, " ");
+        if (nameInput && !nameInput.value.trim()) nameInput.value = baseName || "Document scanat";
+        setDocStatus(`Nu s-a putut citi automat textul din ${file.name}. Completează câmpurile și salvează.`);
+      }
     }
 
     function saveDocument(event) {
