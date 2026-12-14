@@ -275,29 +275,36 @@ public class MainActivity extends AppCompatActivity {
         @JavascriptInterface
         public void shareToKeep(String title, String text) {
             runOnUiThread(() -> {
-                Intent sendIntent = new Intent(Intent.ACTION_SEND);
-                sendIntent.setType("text/plain");
-                if (title != null && !title.isEmpty()) {
-                    sendIntent.putExtra(Intent.EXTRA_SUBJECT, title);
-                }
-                sendIntent.putExtra(Intent.EXTRA_TEXT, text != null ? text : "");
-                sendIntent.setPackage("com.google.android.keep");
+                String safeTitle = title != null ? title : "";
+                String safeText = text != null ? text : "";
 
-                Intent chooser = Intent.createChooser(sendIntent, "Trimite în Google Keep");
+                Intent keepDirect = new Intent(Intent.ACTION_SEND);
+                keepDirect.setType("text/plain");
+                keepDirect.setPackage("com.google.android.keep");
+                if (!safeTitle.isEmpty()) {
+                    keepDirect.putExtra(Intent.EXTRA_SUBJECT, safeTitle);
+                }
+                keepDirect.putExtra(Intent.EXTRA_TEXT, safeText);
+                keepDirect.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+
+                try {
+                    startActivity(keepDirect);
+                    return;
+                } catch (Exception ignored) {
+                }
+
+                Intent shareIntent = new Intent(Intent.ACTION_SEND);
+                shareIntent.setType("text/plain");
+                if (!safeTitle.isEmpty()) {
+                    shareIntent.putExtra(Intent.EXTRA_SUBJECT, safeTitle);
+                }
+                shareIntent.putExtra(Intent.EXTRA_TEXT, safeText);
+
+                Intent chooser = Intent.createChooser(shareIntent, "Trimite în Google Keep");
                 chooser.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                 try {
                     startActivity(chooser);
-                } catch (Exception e) {
-                    Intent fallback = new Intent(Intent.ACTION_SEND);
-                    fallback.setType("text/plain");
-                    fallback.putExtra(Intent.EXTRA_SUBJECT, title != null ? title : "");
-                    fallback.putExtra(Intent.EXTRA_TEXT, text != null ? text : "");
-                    Intent fallbackChooser = Intent.createChooser(fallback, "Trimite nota");
-                    fallbackChooser.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                    try {
-                        startActivity(fallbackChooser);
-                    } catch (Exception ignored) {
-                    }
+                } catch (Exception ignored) {
                 }
             });
         }
