@@ -670,6 +670,19 @@
       return I18N[currentLang] || I18N.ro;
     }
 
+    function openUrlInAppOrBridge(url, newTab = true) {
+      if (!url) return;
+      if (window.AndroidBridge && typeof window.AndroidBridge.openExternalLink === "function") {
+        window.AndroidBridge.openExternalLink(url);
+        return;
+      }
+      if (newTab) {
+        window.open(url, "_blank", "noopener,noreferrer");
+      } else {
+        window.location.href = url;
+      }
+    }
+
     function setLanguage(lang) {
       currentLang = lang === "en" ? "en" : "ro";
       localStorage.setItem(LANG_STORAGE_KEY, currentLang);
@@ -838,7 +851,7 @@
         setTimeout(() => { btn.textContent = tr().copyBtn; }, 1500);
       } catch {
         input.select();
-        document.execCommand("copy");
+        try { document.execCommand("copy"); } catch {}
       }
     }
 
@@ -872,7 +885,7 @@
         return;
       }
       event.preventDefault();
-      window.open(APK_DOWNLOAD_URL, "_blank", "noopener,noreferrer");
+      openUrlInAppOrBridge(APK_DOWNLOAD_URL, true);
     }
 
     async function handleStripeClick(event) {
@@ -886,7 +899,10 @@
 
       event.preventDefault();
       const ref = getOrCreateProRef();
-      const returnUrl = window.location.origin + window.location.pathname;
+      const isFileProtocol = window.location.protocol === "file:";
+      const returnUrl = isFileProtocol
+        ? "https://garantii-alerte-ultim.agerge2006.workers.dev/"
+        : (window.location.origin + window.location.pathname);
 
       try {
         const resp = await fetch(`${PRO_WORKER_URL}/create-checkout`, {
@@ -896,7 +912,7 @@
         });
         const data = await resp.json();
         if (resp.ok && data?.url) {
-          window.location.href = data.url;
+          openUrlInAppOrBridge(data.url, false);
           return;
         }
       } catch {
@@ -904,7 +920,7 @@
       }
 
       if (STRIPE_PAYMENT_LINK && STRIPE_PAYMENT_LINK !== "STRIPE_PAYMENT_LINK_PLACEHOLDER") {
-        window.open(STRIPE_PAYMENT_LINK, "_blank", "noopener,noreferrer");
+        openUrlInAppOrBridge(STRIPE_PAYMENT_LINK, true);
       } else {
         alert(tr().stripeMissing);
       }
@@ -1011,7 +1027,13 @@
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(summary).catch(() => {});
       }
-      setDocStatus(`Detaliile au fost copiate pentru Google Keep: ${summary}`);
+
+      if (window.AndroidBridge && typeof window.AndroidBridge.shareToKeep === "function") {
+        window.AndroidBridge.shareToKeep(`Garanții & Alerte — ${name}`, summary);
+        setDocStatus(`Se deschide Google Keep pentru: ${summary}`);
+      } else {
+        setDocStatus(`Detaliile au fost copiate pentru Google Keep: ${summary}`);
+      }
     }
 
     function selectAlertDays(days) {
@@ -1041,11 +1063,14 @@
       playAlertSound();
     }
 
-    function playAlertSound() {
+    async function playAlertSound() {
       try {
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
         if (!AudioCtx) return;
         const ctx = new AudioCtx();
+        if (ctx.state === "suspended" && typeof ctx.resume === "function") {
+          await ctx.resume();
+        }
         const preset = SOUND_PRESETS[alertPrefs.soundIndex % SOUND_PRESETS.length];
         preset.freqs.forEach((freq, idx) => {
           const osc = ctx.createOscillator();
