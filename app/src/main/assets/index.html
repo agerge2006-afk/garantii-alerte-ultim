@@ -905,8 +905,12 @@
     }
 
     async function handleStripeClick(event) {
+      const fallbackUrl = (STRIPE_PAYMENT_LINK && STRIPE_PAYMENT_LINK !== "STRIPE_PAYMENT_LINK_PLACEHOLDER")
+        ? STRIPE_PAYMENT_LINK
+        : "";
+
       if (!PRO_WORKER_URL) {
-        if (!STRIPE_PAYMENT_LINK || STRIPE_PAYMENT_LINK === "STRIPE_PAYMENT_LINK_PLACEHOLDER") {
+        if (!fallbackUrl) {
           event.preventDefault();
           alert(tr().stripeMissing);
         }
@@ -920,42 +924,52 @@
         ? "https://garantii-alerte-ultim.agerge2006.workers.dev/"
         : (window.location.origin + window.location.pathname);
 
+      const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+      const timer = controller ? setTimeout(() => controller.abort(), 3500) : null;
+
       try {
         const resp = await fetch(`${PRO_WORKER_URL}/create-checkout`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ ref, returnUrl })
+          body: JSON.stringify({ ref, returnUrl }),
+          signal: controller ? controller.signal : undefined
         });
+        if (timer) clearTimeout(timer);
         const data = await resp.json();
-        if (resp.ok && data?.url) {
+        if (resp.ok && data && data.url) {
           openUrlInAppOrBridge(data.url, false);
           return;
         }
       } catch {
-        // fallback la linkul direct Stripe
+        if (timer) clearTimeout(timer);
       }
 
-      if (STRIPE_PAYMENT_LINK && STRIPE_PAYMENT_LINK !== "STRIPE_PAYMENT_LINK_PLACEHOLDER") {
-        openUrlInAppOrBridge(STRIPE_PAYMENT_LINK, true);
+      if (fallbackUrl) {
+        openUrlInAppOrBridge(fallbackUrl, true);
       } else {
         alert(tr().stripeMissing);
       }
     }
 
-    async function checkPaidRefAndActivate(ref, retries = 6) {
+    async function checkPaidRefAndActivate(ref, retries = 3) {
       if (!ref || !PRO_WORKER_URL) return;
       for (let i = 0; i < retries; i++) {
         try {
-          const resp = await fetch(`${PRO_WORKER_URL}/check-pro?ref=${encodeURIComponent(ref)}`);
+          const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+          const timer = controller ? setTimeout(() => controller.abort(), 2500) : null;
+          const resp = await fetch(`${PRO_WORKER_URL}/check-pro?ref=${encodeURIComponent(ref)}`, {
+            signal: controller ? controller.signal : undefined
+          });
+          if (timer) clearTimeout(timer);
           if (resp.ok) {
             const data = await resp.json();
-            if (data?.active) {
+            if (data && data.active) {
               activateProCodeLocally(data.code || generateValidProCode());
               return;
             }
           }
         } catch {}
-        await new Promise((r) => setTimeout(r, 1000));
+        await new Promise((r) => setTimeout(r, 800));
       }
     }
 
@@ -1268,16 +1282,6 @@
         });
       } catch {}
     }
-
-    window.addEventListener("focus", function () {
-      if (waitingForPhoneSound) {
-        setTimeout(function () {
-          if (waitingForPhoneSound) {
-            fallbackToStandardSound();
-          }
-        }, 400);
-      }
-    });
 
     function renderDocs() {
       const container = document.getElementById("saved-docs-list");
