@@ -29,27 +29,27 @@
 
   <!-- Navbar -->
   <header class="sticky top-0 z-40 border-b border-borderdark bg-slatebg/95 backdrop-blur">
-    <div class="mx-auto flex max-w-6xl items-center justify-between gap-2 px-3 py-3 sm:px-6 sm:py-4">
-      <a href="#" class="flex min-w-0 items-center gap-2 text-sm font-bold tracking-tight text-white sm:text-lg shrink-0 whitespace-nowrap">
-        <span class="flex h-8 w-8 items-center justify-center rounded-xl bg-amberacc/15 text-amberacc border border-amberacc/30 text-sm sm:h-9 sm:w-9 sm:text-base">
+    <div class="mx-auto flex max-w-6xl items-center justify-between gap-1.5 px-2.5 py-2.5 sm:gap-2 sm:px-6 sm:py-4">
+      <a href="#" class="flex min-w-0 items-center gap-1.5 text-xs font-bold tracking-tight text-white sm:gap-2 sm:text-lg shrink whitespace-nowrap overflow-hidden">
+        <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-xl bg-amberacc/15 text-amberacc border border-amberacc/30 text-xs sm:h-9 sm:w-9 sm:text-base">
           🛡️
         </span>
-        <span>Garanții <span class="text-amberacc">&amp;</span> Alerte</span>
+        <span class="truncate">Garanții <span class="text-amberacc">&amp;</span> Alerte</span>
       </a>
 
-      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-        <a href="#documente" class="rounded-xl bg-slate-800/90 px-2.5 py-2 text-xs font-semibold text-slate-200 border border-slate-700 hover:bg-slate-700 transition whitespace-nowrap">
+      <div class="flex items-center gap-1 sm:gap-2 shrink-0">
+        <a href="#documente" class="rounded-lg bg-slate-800/90 px-2 py-1.5 text-[11px] font-semibold text-slate-200 border border-slate-700 hover:bg-slate-700 transition whitespace-nowrap sm:rounded-xl sm:px-2.5 sm:py-2 sm:text-xs">
           Web
         </a>
-        <a id="nav-download-btn" href="https://github.com/agerge2006-afk/garantii-alerte/releases/download/v1.1.0/app-debug.apk" onclick="handleApkClick(event)" class="rounded-xl bg-slate-800/90 px-2.5 py-2 text-xs font-semibold text-white border border-slate-700 hover:bg-slate-700 transition whitespace-nowrap">
+        <a id="nav-download-btn" href="https://github.com/agerge2006-afk/garantii-alerte/releases/download/v1.1.0/app-debug.apk" onclick="handleApkClick(event)" class="rounded-lg bg-slate-800/90 px-2 py-1.5 text-[11px] font-semibold text-white border border-slate-700 hover:bg-slate-700 transition whitespace-nowrap sm:rounded-xl sm:px-2.5 sm:py-2 sm:text-xs">
           APK
         </a>
-        <a href="#preturi" class="rounded-xl bg-amberacc px-2.5 py-2 text-xs font-semibold text-slate-950 hover:bg-amber-400 transition whitespace-nowrap">
+        <a href="#preturi" class="rounded-lg bg-amberacc px-2 py-1.5 text-[11px] font-semibold text-slate-950 hover:bg-amber-400 transition whitespace-nowrap sm:rounded-xl sm:px-2.5 sm:py-2 sm:text-xs">
           Ia PRO
         </a>
-        <div class="inline-flex rounded-xl border border-slate-700 bg-slate-900 p-0.5 text-xs font-bold">
-          <button type="button" id="btn-lang-ro" onclick="setLanguage('ro')" class="rounded-lg px-2 py-1 text-slate-950 bg-slate-200 transition">RO</button>
-          <button type="button" id="btn-lang-en" onclick="setLanguage('en')" class="rounded-lg px-2 py-1 text-slate-300 hover:text-white transition">EN</button>
+        <div class="inline-flex rounded-lg border border-slate-700 bg-slate-900 p-0.5 text-[11px] font-bold sm:rounded-xl sm:text-xs">
+          <button type="button" id="btn-lang-ro" onclick="setLanguage('ro')" class="rounded-md px-1.5 py-1 text-slate-950 bg-slate-200 transition sm:rounded-lg sm:px-2">RO</button>
+          <button type="button" id="btn-lang-en" onclick="setLanguage('en')" class="rounded-md px-1.5 py-1 text-slate-300 hover:text-white transition sm:rounded-lg sm:px-2">EN</button>
         </div>
       </div>
     </div>
@@ -682,11 +682,11 @@
       const btnEn = document.getElementById("btn-lang-en");
       if (btnRo && btnEn) {
         if (currentLang === "en") {
-          btnEn.className = "rounded-lg px-2 py-1 text-slate-950 bg-slate-200 transition";
-          btnRo.className = "rounded-lg px-2 py-1 text-slate-300 hover:text-white transition";
+          btnEn.className = "rounded-md px-1.5 py-1 text-slate-950 bg-slate-200 transition sm:rounded-lg sm:px-2";
+          btnRo.className = "rounded-md px-1.5 py-1 text-slate-300 hover:text-white transition sm:rounded-lg sm:px-2";
         } else {
-          btnRo.className = "rounded-lg px-2 py-1 text-slate-950 bg-slate-200 transition";
-          btnEn.className = "rounded-lg px-2 py-1 text-slate-300 hover:text-white transition";
+          btnRo.className = "rounded-md px-1.5 py-1 text-slate-950 bg-slate-200 transition sm:rounded-lg sm:px-2";
+          btnEn.className = "rounded-md px-1.5 py-1 text-slate-300 hover:text-white transition sm:rounded-lg sm:px-2";
         }
       }
 
