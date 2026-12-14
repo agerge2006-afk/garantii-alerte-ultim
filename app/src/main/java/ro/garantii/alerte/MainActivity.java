@@ -4,6 +4,7 @@ import android.annotation.SuppressLint;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
+import android.provider.MediaStore;
 import android.webkit.JavascriptInterface;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
@@ -80,7 +81,16 @@ public class MainActivity extends AppCompatActivity {
                 contentIntent.addCategory(Intent.CATEGORY_OPENABLE);
                 contentIntent.setType("image/*");
 
-                Intent chooserIntent = Intent.createChooser(contentIntent, "Alege documentul");
+                Intent cameraIntent = new Intent(MediaStore.ACTION_IMAGE_CAPTURE);
+                Intent[] extraIntents = cameraIntent.resolveActivity(getPackageManager()) != null
+                        ? new Intent[]{cameraIntent}
+                        : new Intent[0];
+
+                Intent chooserIntent = Intent.createChooser(contentIntent, "Alege sau scanează documentul");
+                if (extraIntents.length > 0) {
+                    chooserIntent.putExtra(Intent.EXTRA_INITIAL_INTENTS, extraIntents);
+                }
+
                 try {
                     fileChooserLauncher.launch(chooserIntent);
                     return true;
