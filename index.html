@@ -287,6 +287,7 @@
           </div>
 
           <input id="doc-scan-input" type="file" accept="image/*" capture="environment" onchange="handleScanFile(this)" class="hidden" />
+          <input id="custom-sound-input" type="file" accept="audio/*" onchange="handleWebSoundFile(this)" class="hidden" />
 
           <button type="submit" class="w-full rounded-2xl bg-emeraldacc px-5 py-3.5 text-sm font-extrabold text-slate-950 hover:bg-emerald-400 transition">
             ✓ <span data-i18n="saveDocBtn">Salvează Documentul</span>
@@ -440,7 +441,8 @@
     const SOUND_PRESETS = [
       { id: "classic", name: "Clasic", freqs: [660, 880] },
       { id: "chime", name: "Clopoțel", freqs: [523.25, 659.25, 783.99] },
-      { id: "urgent", name: "Urgent", freqs: [880, 587.33, 880] }
+      { id: "urgent", name: "Urgent", freqs: [880, 587.33, 880] },
+      { id: "phone", name: "Alege din telefon", isPhoneOption: true }
     ];
 
     const I18N = {
@@ -649,13 +651,25 @@
 
     function loadPrefs() {
       try {
-        return JSON.parse(localStorage.getItem(PREFS_STORAGE_KEY)) || { alertDays: 3, soundIndex: 0 };
+        return JSON.parse(localStorage.getItem(PREFS_STORAGE_KEY)) || {
+          alertDays: 3,
+          soundIndex: 0,
+          customSoundUrl: "",
+          customSoundName: ""
+        };
       } catch {
-        return { alertDays: 3, soundIndex: 0 };
+        return {
+          alertDays: 3,
+          soundIndex: 0,
+          customSoundUrl: "",
+          customSoundName: ""
+        };
       }
     }
 
     let alertPrefs = loadPrefs();
+    let customAudioPlayer = null;
+    let waitingForPhoneSound = false;
 
     function savePrefs() {
       localStorage.setItem(PREFS_STORAGE_KEY, JSON.stringify(alertPrefs));
@@ -684,6 +698,14 @@
       applySiteLanguage();
     }
 
+    function getCurrentSoundLabel() {
+      const preset = SOUND_PRESETS[alertPrefs.soundIndex % SOUND_PRESETS.length];
+      if (preset && preset.isPhoneOption) {
+        return alertPrefs.customSoundName || preset.name;
+      }
+      return (preset && preset.name) || "Clasic";
+    }
+
     function applySiteLanguage() {
       const dict = tr();
       document.documentElement.lang = currentLang;
@@ -708,9 +730,8 @@
         }
       });
 
-      const preset = SOUND_PRESETS[alertPrefs.soundIndex % SOUND_PRESETS.length];
       const soundLbl = document.getElementById("sound-preset-label");
-      if (soundLbl) soundLbl.textContent = preset.name;
+      if (soundLbl) soundLbl.textContent = getCurrentSoundLabel();
 
       const box = document.getElementById("validation-result");
       const badge = document.getElementById("mockup-badge");
@@ -967,16 +988,31 @@
       if (inp) inp.click();
     }
 
+    function formatDateMatch(match) {
+      if (!match) return "";
+      const day = String(match[1]).padStart(2, "0");
+      const month = String(match[2]).padStart(2, "0");
+      const year = match[3];
+      return `${year}-${month}-${day}`;
+    }
+
     function parseIsoDateFromText(text) {
       const clean = String(text || "");
-      const dueMatch = /scaden[țt][aă]?[^\d]{0,30}(\d{1,2})[./-](\d{1,2})[./-](\d{4})/i.exec(clean);
-      const expMatch = dueMatch || /(?:expir[aă](?:re)?|termen(?:\s+limit[aă])?)[^\d]{0,30}(\d{1,2})[./-](\d{1,2})[./-](\d{4})/i.exec(clean);
-      const chosen = expMatch || /(\d{1,2})[./-](\d{1,2})[./-](\d{4})/.exec(clean);
-      if (!chosen) return "";
-      const day = String(chosen[1]).padStart(2, "0");
-      const month = String(chosen[2]).padStart(2, "0");
-      const year = chosen[3];
-      return `${year}-${month}-${day}`;
+      const dueMatch = /scad[eăațt\w]*[\s\S]{0,45}?(\d{1,2})\s*[./-]\s*(\d{1,2})\s*[./-]\s*(\d{4})/i.exec(clean);
+      if (dueMatch) {
+        return formatDateMatch(dueMatch);
+      }
+
+      const expMatch = /(?:expir[aăațt\w]*|termen[\s\w]{0,15})[\s\S]{0,45}?(\d{1,2})\s*[./-]\s*(\d{1,2})\s*[./-]\s*(\d{4})/i.exec(clean);
+      if (expMatch) {
+        return formatDateMatch(expMatch);
+      }
+
+      const allDates = [...clean.matchAll(/(\d{1,2})\s*[./-]\s*(\d{1,2})\s*[./-]\s*(\d{4})/g)];
+      if (allDates.length > 0) {
+        return formatDateMatch(allDates[allDates.length - 1]);
+      }
+      return "";
     }
 
     function parseStoreFromText(text) {
@@ -1109,25 +1145,116 @@
       });
     }
 
-    function cycleSoundPreset() {
-      alertPrefs.soundIndex = (alertPrefs.soundIndex + 1) % SOUND_PRESETS.length;
+    function fallbackToStandardSound(message) {
+      alertPrefs.soundIndex = 0;
+      alertPrefs.customSoundUrl = "";
+      alertPrefs.customSoundName = "";
+      waitingForPhoneSound = false;
       savePrefs();
-      const preset = SOUND_PRESETS[alertPrefs.soundIndex];
       const lbl = document.getElementById("sound-preset-label");
-      if (lbl) lbl.textContent = preset.name;
+      if (lbl) lbl.textContent = SOUND_PRESETS[0].name;
+      setDocStatus(message || "Nu a fost ales niciun sunet din telefon — s-a revenit la tonul standard (Clasic).");
+    }
+
+    window.onAndroidCustomSoundPicked = function (dataUrl, label) {
+      waitingForPhoneSound = false;
+      if (!dataUrl) {
+        fallbackToStandardSound();
+        return;
+      }
+      const phoneIdx = SOUND_PRESETS.findIndex((p) => p.isPhoneOption);
+      alertPrefs.soundIndex = phoneIdx >= 0 ? phoneIdx : 0;
+      alertPrefs.customSoundUrl = dataUrl;
+      alertPrefs.customSoundName = label || "Ton din telefon";
+      savePrefs();
+      const lbl = document.getElementById("sound-preset-label");
+      if (lbl) lbl.textContent = alertPrefs.customSoundName;
+      setDocStatus(`Sunet ales din telefon: ${alertPrefs.customSoundName}.`);
       playAlertSound();
+    };
+
+    window.onAndroidCustomSoundCancelled = function () {
+      fallbackToStandardSound();
+    };
+
+    function handleWebSoundFile(inputEl) {
+      waitingForPhoneSound = false;
+      const file = inputEl.files && inputEl.files[0];
+      if (!file) {
+        fallbackToStandardSound();
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = function () {
+        if (typeof reader.result === "string" && reader.result) {
+          window.onAndroidCustomSoundPicked(reader.result, file.name);
+        } else {
+          fallbackToStandardSound();
+        }
+      };
+      reader.onerror = function () {
+        fallbackToStandardSound();
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function startPhoneSoundPicker() {
+      waitingForPhoneSound = true;
+      if (window.AndroidBridge && typeof window.AndroidBridge.pickCustomSound === "function") {
+        window.AndroidBridge.pickCustomSound();
+        return;
+      }
+      const inp = document.getElementById("custom-sound-input");
+      if (inp) {
+        inp.value = "";
+        inp.click();
+      } else {
+        fallbackToStandardSound();
+      }
+    }
+
+    function cycleSoundPreset() {
+      const nextIndex = (alertPrefs.soundIndex + 1) % SOUND_PRESETS.length;
+      const nextPreset = SOUND_PRESETS[nextIndex];
+      alertPrefs.soundIndex = nextIndex;
+      if (!nextPreset.isPhoneOption) {
+        alertPrefs.customSoundUrl = "";
+        alertPrefs.customSoundName = "";
+      }
+      savePrefs();
+
+      const lbl = document.getElementById("sound-preset-label");
+      if (lbl) lbl.textContent = nextPreset.name;
+
+      if (nextPreset.isPhoneOption) {
+        startPhoneSoundPicker();
+      } else {
+        playAlertSound();
+      }
     }
 
     async function playAlertSound() {
       try {
+        const preset = SOUND_PRESETS[alertPrefs.soundIndex % SOUND_PRESETS.length];
+        if (preset && preset.isPhoneOption && alertPrefs.customSoundUrl) {
+          if (!customAudioPlayer) {
+            customAudioPlayer = new Audio();
+          }
+          customAudioPlayer.pause();
+          customAudioPlayer.src = alertPrefs.customSoundUrl;
+          customAudioPlayer.currentTime = 0;
+          await customAudioPlayer.play();
+          return;
+        }
+
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
         if (!AudioCtx) return;
         const ctx = new AudioCtx();
         if (ctx.state === "suspended" && typeof ctx.resume === "function") {
           await ctx.resume();
         }
-        const preset = SOUND_PRESETS[alertPrefs.soundIndex % SOUND_PRESETS.length];
-        preset.freqs.forEach((freq, idx) => {
+        const activePreset = (preset && Array.isArray(preset.freqs)) ? preset : SOUND_PRESETS[0];
+        activePreset.freqs.forEach((freq, idx) => {
           const osc = ctx.createOscillator();
           const gain = ctx.createGain();
           osc.type = "sine";
@@ -1141,6 +1268,16 @@
         });
       } catch {}
     }
+
+    window.addEventListener("focus", function () {
+      if (waitingForPhoneSound) {
+        setTimeout(function () {
+          if (waitingForPhoneSound) {
+            fallbackToStandardSound();
+          }
+        }, 400);
+      }
+    });
 
     function renderDocs() {
       const container = document.getElementById("saved-docs-list");
