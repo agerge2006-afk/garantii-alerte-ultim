@@ -2,6 +2,7 @@ package ro.garantii.alerte;
 
 import android.annotation.SuppressLint;
 import android.content.Intent;
+import android.media.RingtoneManager;
 import android.net.Uri;
 import android.os.Bundle;
 import android.provider.MediaStore;
@@ -17,13 +18,14 @@ import android.webkit.WebViewClient;
 import androidx.activity.OnBackPressedCallback;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
-import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 
 import org.json.JSONObject;
 
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
+import java.util.ArrayList;
+import java.util.List;
 
 public class MainActivity extends AppCompatActivity {
 
@@ -58,7 +60,11 @@ public class MainActivity extends AppCompatActivity {
     private final ActivityResultLauncher<Intent> soundPickerLauncher =
             registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result -> {
                 if (result.getResultCode() == RESULT_OK && result.getData() != null) {
-                    Uri audioUri = result.getData().getData();
+                    Intent data = result.getData();
+                    Uri audioUri = data.getData();
+                    if (audioUri == null) {
+                        audioUri = data.getParcelableExtra(RingtoneManager.EXTRA_RINGTONE_PICKED_URI);
+                    }
                     if (audioUri != null) {
                         String displayName = resolveDisplayName(audioUri);
                         String dataUrl = readUriAsDataUrl(audioUri);
@@ -271,52 +277,39 @@ public class MainActivity extends AppCompatActivity {
         });
     }
 
-    private boolean tryLaunchAudioIntent(Intent intent) {
-        try {
-            soundPickerLauncher.launch(intent);
-            return true;
-        } catch (Exception ignored) {
-            return false;
-        }
-    }
-
     private void launchSoundPicker() {
-        Intent filesIntent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
-        filesIntent.addCategory(Intent.CATEGORY_OPENABLE);
-        filesIntent.setType("audio/*");
+        Intent audioGetIntent = new Intent(Intent.ACTION_GET_CONTENT);
+        audioGetIntent.addCategory(Intent.CATEGORY_OPENABLE);
+        audioGetIntent.setType("audio/*");
 
-        Intent getContentIntent = new Intent(Intent.ACTION_GET_CONTENT);
-        getContentIntent.addCategory(Intent.CATEGORY_OPENABLE);
-        getContentIntent.setType("audio/*");
+        List<Intent> extraIntents = new ArrayList<>();
 
         Intent recordIntent = new Intent(MediaStore.Audio.Media.RECORD_SOUND_ACTION);
-        boolean hasRecorder = recordIntent.resolveActivity(getPackageManager()) != null;
-
-        if (!hasRecorder) {
-            if (!tryLaunchAudioIntent(filesIntent) && !tryLaunchAudioIntent(getContentIntent)) {
-                resetCustomSoundInJs();
-            }
-            return;
+        if (recordIntent.resolveActivity(getPackageManager()) != null) {
+            extraIntents.add(recordIntent);
         }
 
-        String[] labels = new String[]{
-                "Recorder / Înregistrează sunet",
-                "Fișiere audio din telefon"
-        };
+        Intent ringtoneIntent = new Intent(RingtoneManager.ACTION_RINGTONE_PICKER);
+        ringtoneIntent.putExtra(RingtoneManager.EXTRA_RINGTONE_TYPE, RingtoneManager.TYPE_ALL);
+        ringtoneIntent.putExtra(RingtoneManager.EXTRA_RINGTONE_SHOW_SILENT, false);
+        if (ringtoneIntent.resolveActivity(getPackageManager()) != null) {
+            extraIntents.add(ringtoneIntent);
+        }
 
-        new AlertDialog.Builder(this)
-                .setTitle("Alege sunetul din telefon")
-                .setItems(labels, (dialog, which) -> {
-                    boolean launched = (which == 0)
-                            ? tryLaunchAudioIntent(recordIntent)
-                            : (tryLaunchAudioIntent(filesIntent) || tryLaunchAudioIntent(getContentIntent));
-                    if (!launched) {
-                        resetCustomSoundInJs();
-                    }
-                })
-                .setNegativeButton("Anulează", (dialog, which) -> resetCustomSoundInJs())
-                .setOnCancelListener(dialog -> resetCustomSoundInJs())
-                .show();
+        Intent chooser = Intent.createChooser(audioGetIntent, "Alege sunetul din telefon");
+        if (!extraIntents.isEmpty()) {
+            chooser.putExtra(Intent.EXTRA_INITIAL_INTENTS, extraIntents.toArray(new Intent[0]));
+        }
+
+        try {
+            soundPickerLauncher.launch(chooser);
+        } catch (Exception e) {
+            try {
+                soundPickerLauncher.launch(audioGetIntent);
+            } catch (Exception ignored) {
+                resetCustomSoundInJs();
+            }
+        }
     }
 
     private String resolveDisplayName(Uri uri) {
