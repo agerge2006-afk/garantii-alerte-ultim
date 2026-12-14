@@ -2,7 +2,6 @@ package ro.garantii.alerte;
 
 import android.annotation.SuppressLint;
 import android.content.Intent;
-import android.media.RingtoneManager;
 import android.net.Uri;
 import android.os.Bundle;
 import android.provider.MediaStore;
@@ -24,8 +23,6 @@ import org.json.JSONObject;
 
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
-import java.util.ArrayList;
-import java.util.List;
 
 public class MainActivity extends AppCompatActivity {
 
@@ -60,11 +57,7 @@ public class MainActivity extends AppCompatActivity {
     private final ActivityResultLauncher<Intent> soundPickerLauncher =
             registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result -> {
                 if (result.getResultCode() == RESULT_OK && result.getData() != null) {
-                    Intent data = result.getData();
-                    Uri audioUri = data.getData();
-                    if (audioUri == null) {
-                        audioUri = data.getParcelableExtra(RingtoneManager.EXTRA_RINGTONE_PICKED_URI);
-                    }
+                    Uri audioUri = result.getData().getData();
                     if (audioUri != null) {
                         String displayName = resolveDisplayName(audioUri);
                         String dataUrl = readUriAsDataUrl(audioUri);
@@ -278,37 +271,25 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void launchSoundPicker() {
-        Intent audioGetIntent = new Intent(Intent.ACTION_GET_CONTENT);
-        audioGetIntent.addCategory(Intent.CATEGORY_OPENABLE);
-        audioGetIntent.setType("audio/*");
-
-        List<Intent> extraIntents = new ArrayList<>();
-
-        Intent recordIntent = new Intent(MediaStore.Audio.Media.RECORD_SOUND_ACTION);
-        if (recordIntent.resolveActivity(getPackageManager()) != null) {
-            extraIntents.add(recordIntent);
-        }
-
-        Intent ringtoneIntent = new Intent(RingtoneManager.ACTION_RINGTONE_PICKER);
-        ringtoneIntent.putExtra(RingtoneManager.EXTRA_RINGTONE_TYPE, RingtoneManager.TYPE_ALL);
-        ringtoneIntent.putExtra(RingtoneManager.EXTRA_RINGTONE_SHOW_SILENT, false);
-        if (ringtoneIntent.resolveActivity(getPackageManager()) != null) {
-            extraIntents.add(ringtoneIntent);
-        }
-
-        Intent chooser = Intent.createChooser(audioGetIntent, "Alege sunetul din telefon");
-        if (!extraIntents.isEmpty()) {
-            chooser.putExtra(Intent.EXTRA_INITIAL_INTENTS, extraIntents.toArray(new Intent[0]));
-        }
+        Intent getContentIntent = new Intent(Intent.ACTION_GET_CONTENT);
+        getContentIntent.addCategory(Intent.CATEGORY_OPENABLE);
+        getContentIntent.setType("audio/*");
+        getContentIntent.putExtra(Intent.EXTRA_LOCAL_ONLY, false);
 
         try {
-            soundPickerLauncher.launch(chooser);
+            soundPickerLauncher.launch(getContentIntent);
+            return;
+        } catch (Exception ignored) {
+        }
+
+        Intent openDocIntent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+        openDocIntent.addCategory(Intent.CATEGORY_OPENABLE);
+        openDocIntent.setType("audio/*");
+
+        try {
+            soundPickerLauncher.launch(openDocIntent);
         } catch (Exception e) {
-            try {
-                soundPickerLauncher.launch(audioGetIntent);
-            } catch (Exception ignored) {
-                resetCustomSoundInJs();
-            }
+            resetCustomSoundInJs();
         }
     }
 
