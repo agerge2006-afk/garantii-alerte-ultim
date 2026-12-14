@@ -1,9 +1,7 @@
 package ro.garantii.alerte;
 
-import android.Manifest;
 import android.annotation.SuppressLint;
 import android.content.Intent;
-import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Bundle;
 import android.provider.MediaStore;
@@ -19,13 +17,8 @@ import androidx.activity.OnBackPressedCallback;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.content.ContextCompat;
-import androidx.core.content.FileProvider;
 
 import org.json.JSONObject;
-
-import java.io.File;
-import java.io.IOException;
 
 public class MainActivity extends AppCompatActivity {
 
@@ -36,28 +29,6 @@ public class MainActivity extends AppCompatActivity {
 
     private WebView webView;
     private ValueCallback<Uri[]> filePathCallback;
-    private Uri cameraImageUri;
-
-    private final ActivityResultLauncher<String> cameraPermissionLauncher =
-            registerForActivityResult(new ActivityResultContracts.RequestPermission(), granted -> {
-                if (granted) {
-                    launchDirectCamera();
-                } else {
-                    launchFileFallback();
-                }
-            });
-
-    private final ActivityResultLauncher<Intent> cameraCaptureLauncher =
-            registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result -> {
-                if (filePathCallback == null) return;
-                if (result.getResultCode() == RESULT_OK && cameraImageUri != null) {
-                    filePathCallback.onReceiveValue(new Uri[]{cameraImageUri});
-                } else {
-                    filePathCallback.onReceiveValue(null);
-                }
-                filePathCallback = null;
-                cameraImageUri = null;
-            });
 
     private final ActivityResultLauncher<Intent> fileChooserLauncher =
             registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result -> {
@@ -106,13 +77,28 @@ public class MainActivity extends AppCompatActivity {
                 }
                 filePathCallback = callback;
 
-                if (ContextCompat.checkSelfPermission(MainActivity.this, Manifest.permission.CAMERA)
-                        == PackageManager.PERMISSION_GRANTED) {
-                    launchDirectCamera();
-                } else {
-                    cameraPermissionLauncher.launch(Manifest.permission.CAMERA);
+                Intent contentIntent = new Intent(Intent.ACTION_GET_CONTENT);
+                contentIntent.addCategory(Intent.CATEGORY_OPENABLE);
+                contentIntent.setType("image/*");
+
+                Intent cameraIntent = new Intent(MediaStore.ACTION_IMAGE_CAPTURE);
+                Intent[] extraIntents = cameraIntent.resolveActivity(getPackageManager()) != null
+                        ? new Intent[]{cameraIntent}
+                        : new Intent[0];
+
+                Intent chooserIntent = Intent.createChooser(contentIntent, "Alege sau scanează documentul");
+                if (extraIntents.length > 0) {
+                    chooserIntent.putExtra(Intent.EXTRA_INITIAL_INTENTS, extraIntents);
                 }
-                return true;
+
+                try {
+                    fileChooserLauncher.launch(chooserIntent);
+                    return true;
+                } catch (Exception e) {
+                    filePathCallback.onReceiveValue(null);
+                    filePathCallback = null;
+                    return false;
+                }
             }
         });
 
@@ -262,45 +248,6 @@ public class MainActivity extends AppCompatActivity {
                 }
             }
         });
-    }
-
-    private void launchDirectCamera() {
-        try {
-            File scansDir = new File(getCacheDir(), "scans");
-            if (!scansDir.exists() && !scansDir.mkdirs()) {
-                launchFileFallback();
-                return;
-            }
-            File photoFile = File.createTempFile("doc_", ".jpg", scansDir);
-            cameraImageUri = FileProvider.getUriForFile(
-                    this,
-                    getPackageName() + ".fileprovider",
-                    photoFile
-            );
-
-            Intent takePictureIntent = new Intent(MediaStore.ACTION_IMAGE_CAPTURE);
-            takePictureIntent.putExtra(MediaStore.EXTRA_OUTPUT, cameraImageUri);
-            takePictureIntent.addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
-            takePictureIntent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-
-            cameraCaptureLauncher.launch(takePictureIntent);
-        } catch (IOException | IllegalArgumentException e) {
-            launchFileFallback();
-        }
-    }
-
-    private void launchFileFallback() {
-        Intent contentIntent = new Intent(Intent.ACTION_GET_CONTENT);
-        contentIntent.addCategory(Intent.CATEGORY_OPENABLE);
-        contentIntent.setType("image/*");
-        try {
-            fileChooserLauncher.launch(Intent.createChooser(contentIntent, "Alege documentul"));
-        } catch (Exception e) {
-            if (filePathCallback != null) {
-                filePathCallback.onReceiveValue(null);
-                filePathCallback = null;
-            }
-        }
     }
 
     private void openExternalUrl(String url) {
