@@ -17,12 +17,15 @@ import android.webkit.WebViewClient;
 import androidx.activity.OnBackPressedCallback;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 
 import org.json.JSONObject;
 
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
+import java.util.ArrayList;
+import java.util.List;
 
 public class MainActivity extends AppCompatActivity {
 
@@ -271,28 +274,57 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void launchSoundPicker() {
-        Intent audioGetContent = new Intent(Intent.ACTION_GET_CONTENT);
-        audioGetContent.addCategory(Intent.CATEGORY_OPENABLE);
-        audioGetContent.setType("audio/*");
-        audioGetContent.putExtra(Intent.EXTRA_MIME_TYPES, new String[]{"audio/*"});
+        Intent filesIntent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+        filesIntent.addCategory(Intent.CATEGORY_OPENABLE);
+        filesIntent.setType("audio/*");
 
-        Intent audioPickIntent = new Intent(Intent.ACTION_PICK, MediaStore.Audio.Media.EXTERNAL_CONTENT_URI);
-        audioPickIntent.setType("audio/*");
+        Intent getContentIntent = new Intent(Intent.ACTION_GET_CONTENT);
+        getContentIntent.addCategory(Intent.CATEGORY_OPENABLE);
+        getContentIntent.setType("audio/*");
 
-        Intent[] initialIntents = audioPickIntent.resolveActivity(getPackageManager()) != null
-                ? new Intent[]{audioPickIntent}
-                : new Intent[0];
+        Intent recordIntent = new Intent(MediaStore.Audio.Media.RECORD_SOUND_ACTION);
 
-        Intent chooser = Intent.createChooser(audioGetContent, "Alege sunetul");
-        if (initialIntents.length > 0) {
-            chooser.putExtra(Intent.EXTRA_INITIAL_INTENTS, initialIntents);
+        List<String> labels = new ArrayList<>();
+        List<Intent> intents = new ArrayList<>();
+
+        if (recordIntent.resolveActivity(getPackageManager()) != null) {
+            labels.add("Recorder / Înregistrează sunet");
+            intents.add(recordIntent);
+        }
+        if (filesIntent.resolveActivity(getPackageManager()) != null) {
+            labels.add("Fișiere audio din telefon");
+            intents.add(filesIntent);
+        } else if (getContentIntent.resolveActivity(getPackageManager()) != null) {
+            labels.add("Alege fișier audio");
+            intents.add(getContentIntent);
         }
 
-        try {
-            soundPickerLauncher.launch(chooser);
-        } catch (Exception e) {
+        if (intents.isEmpty()) {
             resetCustomSoundInJs();
+            return;
         }
+
+        if (intents.size() == 1) {
+            try {
+                soundPickerLauncher.launch(intents.get(0));
+            } catch (Exception e) {
+                resetCustomSoundInJs();
+            }
+            return;
+        }
+
+        new AlertDialog.Builder(this)
+                .setTitle("Alege sunetul din telefon")
+                .setItems(labels.toArray(new String[0]), (dialog, which) -> {
+                    try {
+                        soundPickerLauncher.launch(intents.get(which));
+                    } catch (Exception e) {
+                        resetCustomSoundInJs();
+                    }
+                })
+                .setNegativeButton("Anulează", (dialog, which) -> resetCustomSoundInJs())
+                .setOnCancelListener(dialog -> resetCustomSoundInJs())
+                .show();
     }
 
     private String resolveDisplayName(Uri uri) {
