@@ -973,12 +973,34 @@
       }
     }
 
+    function getLocalTodayIso() {
+      const now = new Date();
+      const year = now.getFullYear();
+      const month = String(now.getMonth() + 1).padStart(2, "0");
+      const day = String(now.getDate()).padStart(2, "0");
+      return `${year}-${month}-${day}`;
+    }
+
     function loadDocs() {
+      let parsed = [];
       try {
-        return JSON.parse(localStorage.getItem(DOCS_STORAGE_KEY)) || [];
+        const raw = JSON.parse(localStorage.getItem(DOCS_STORAGE_KEY));
+        parsed = Array.isArray(raw) ? raw : [];
       } catch {
-        return [];
+        parsed = [];
       }
+
+      const today = getLocalTodayIso();
+      const activeDocs = parsed.filter((doc) => {
+        if (!doc || typeof doc.date !== "string") return false;
+        return doc.date.slice(0, 10) >= today;
+      });
+
+      if (activeDocs.length !== parsed.length) {
+        saveDocs(activeDocs);
+      }
+
+      return activeDocs;
     }
 
     function saveDocs(docs) {
