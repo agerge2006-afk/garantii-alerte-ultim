@@ -59,6 +59,18 @@
     </div>
   </header>
 
+  <!-- Banner Perioada de Proba Expirata -->
+  <div id="trial-expired-banner" class="hidden border-b border-rose-500/40 bg-rose-950/80 px-4 py-3 text-center text-xs sm:text-sm text-rose-200">
+    <div class="mx-auto flex max-w-4xl flex-col items-center justify-between gap-2 sm:flex-row">
+      <span id="trial-expired-text" class="font-semibold">
+        Perioada de probă gratuită de 10 zile a expirat. Activează PRO pentru a continua.
+      </span>
+      <a href="#preturi" class="shrink-0 rounded-xl bg-amberacc px-3.5 py-1.5 text-xs font-extrabold text-slate-950 hover:bg-amber-400 transition">
+        Treci la PRO
+      </a>
+    </div>
+  </div>
+
   <!-- Hero Section -->
   <section class="relative overflow-hidden pt-10 pb-12 sm:pt-16 sm:pb-16">
     <div class="mx-auto grid max-w-6xl items-center gap-8 px-4 sm:px-6 lg:grid-cols-12 lg:gap-12">
@@ -255,7 +267,7 @@
         <p class="text-sm sm:text-base text-slate-300 max-w-xl mx-auto" data-i18n="docSubtitle">Înregistrează un abonament, bon sau garanție manual sau folosește scanarea nativă pentru extragere automată.</p>
       </div>
 
-      <div class="rounded-3xl border border-borderdark bg-cardbg p-5 sm:p-7 space-y-5 shadow-xl">
+      <div id="doc-workspace-card" class="rounded-3xl border border-borderdark bg-cardbg p-5 sm:p-7 space-y-5 shadow-xl">
         <div>
           <h3 class="text-lg font-bold text-white" data-i18n="manualTitle">Introducere Manuală</h3>
           <p class="text-xs sm:text-sm text-slate-400 mt-0.5" data-i18n="manualDesc">Completează rapid câmpurile de mai jos și salvează local.</p>
@@ -437,6 +449,8 @@
     const PRO_CODE_STORAGE_KEY = "garantii_pro_activated_code";
     const DOCS_STORAGE_KEY = "garantii_docs_v1";
     const PREFS_STORAGE_KEY = "garantii_alert_prefs_v1";
+    const TRIAL_START_STORAGE_KEY = "garantii_trial_start_v1";
+    const TRIAL_DAYS = 10;
 
     const SOUND_PRESETS = [
       { id: "classic", name: "Clasic", freqs: [660, 880] },
@@ -462,6 +476,7 @@
         mockupAppName: "Garanții & Alerte",
         badgeFree: "GRATUIT",
         badgePro: "PRO ACTIV",
+        badgeExpired: "EXPIRAT",
         mockItem1Title: 'Laptop Ultrabook 14"',
         mockItem1Meta: "Garanție 24 luni • Expiră în 3 zile",
         mockBadgeAlert: "Alertă",
@@ -543,7 +558,8 @@
         errSum: (sum, rem) => `Suma ASCII este ${sum}, iar ${sum} % 7 = ${rem} (trebuie să fie 0).`,
         okCode: (sum) => `Cod valid! Suma ASCII (${sum}) este divizibilă cu 7.`,
         apkMissing: "Linkul APK nu este setat.",
-        stripeMissing: "Linkul Stripe Payment Link nu este setat."
+        stripeMissing: "Linkul Stripe Payment Link nu este setat.",
+        trialExpiredMsg: "Perioada de probă de 10 zile a expirat. Alege opțiunea PRO pentru a continua."
       },
       en: {
         pageTitle: "Warranties & Alerts — Never miss a warranty or deadline",
@@ -561,6 +577,7 @@
         mockupAppName: "Warranties & Alerts",
         badgeFree: "FREE",
         badgePro: "PRO ACTIVE",
+        badgeExpired: "EXPIRED",
         mockItem1Title: 'Laptop Ultrabook 14"',
         mockItem1Meta: "24-month warranty • Expires in 3 days",
         mockBadgeAlert: "Alert",
@@ -642,7 +659,8 @@
         errSum: (sum, rem) => `ASCII sum is ${sum}, and ${sum} % 7 = ${rem} (must be 0).`,
         okCode: (sum) => `Valid code! ASCII sum (${sum}) is divisible by 7.`,
         apkMissing: "APK download link is not set.",
-        stripeMissing: "Stripe Payment Link is not set."
+        stripeMissing: "Stripe Payment Link is not set.",
+        trialExpiredMsg: "Your 10-day free trial has expired. Upgrade to PRO to continue."
       }
     };
 
@@ -733,10 +751,13 @@
       const soundLbl = document.getElementById("sound-preset-label");
       if (soundLbl) soundLbl.textContent = getCurrentSoundLabel();
 
+      const expiredText = document.getElementById("trial-expired-text");
+      if (expiredText) expiredText.textContent = dict.trialExpiredMsg;
+
       const box = document.getElementById("validation-result");
       const badge = document.getElementById("mockup-badge");
-      if (box && box.classList.contains("hidden") && badge) {
-        badge.textContent = dict.badgeFree;
+      if (box && box.classList.contains("hidden") && badge && !hasActivePro()) {
+        badge.textContent = isTrialExpired(TRIAL_DAYS) ? dict.badgeExpired : dict.badgeFree;
       } else if (lastValidationState !== null) {
         const code = document.getElementById("code-input").value.trim().toUpperCase();
         const res = isValidProCode(code);
@@ -767,6 +788,79 @@
         return { valid: false, reason: dict.errSum(parsed.sum, parsed.sum % 7) };
       }
       return { valid: true, reason: dict.okCode(parsed.sum) };
+    }
+
+    function hasActivePro() {
+      const savedCode = localStorage.getItem(PRO_CODE_STORAGE_KEY);
+      return Boolean(savedCode && isValidProCode(savedCode).valid);
+    }
+
+    function getOrInitTrialStart() {
+      const raw = localStorage.getItem(TRIAL_START_STORAGE_KEY);
+      const parsed = Number(raw);
+      if (Number.isFinite(parsed) && parsed > 0) {
+        return parsed;
+      }
+      const now = Date.now();
+      localStorage.setItem(TRIAL_START_STORAGE_KEY, String(now));
+      return now;
+    }
+
+    function getTrialDaysElapsed() {
+      const start = getOrInitTrialStart();
+      const msPerDay = 24 * 60 * 60 * 1000;
+      return (Date.now() - start) / msPerDay;
+    }
+
+    function isTrialExpired(daysLimit = TRIAL_DAYS) {
+      if (hasActivePro()) return false;
+      return getTrialDaysElapsed() >= daysLimit;
+    }
+
+    function setTrialLockState(locked) {
+      const banner = document.getElementById("trial-expired-banner");
+      const docCard = document.getElementById("doc-workspace-card");
+      const badge = document.getElementById("mockup-badge");
+      const dict = tr();
+
+      if (banner) {
+        banner.classList.toggle("hidden", !locked);
+      }
+
+      if (docCard) {
+        docCard.querySelectorAll("input, button, select, textarea").forEach((ctrl) => {
+          ctrl.disabled = locked;
+        });
+        docCard.classList.toggle("opacity-50", locked);
+        docCard.classList.toggle("pointer-events-none", locked);
+      }
+
+      if (badge && !hasActivePro()) {
+        badge.textContent = locked ? dict.badgeExpired : dict.badgeFree;
+        badge.className = locked
+          ? "shrink-0 whitespace-nowrap rounded-full bg-rose-500/15 px-3 py-1 text-xs font-bold text-rose-300 border border-rose-500/40"
+          : "shrink-0 whitespace-nowrap rounded-full bg-slate-800 px-3 py-1 text-xs font-bold text-slate-300 border border-slate-700";
+      }
+    }
+
+    function enforceTrialPeriod(daysLimit = TRIAL_DAYS) {
+      if (hasActivePro()) {
+        setTrialLockState(false);
+        return false;
+      }
+
+      const expired = isTrialExpired(daysLimit);
+      setTrialLockState(expired);
+
+      if (expired) {
+        const pricingEl = document.getElementById("preturi");
+        if (pricingEl) {
+          pricingEl.scrollIntoView({ behavior: "smooth", block: "start" });
+        } else {
+          window.location.hash = "#preturi";
+        }
+      }
+      return expired;
     }
 
     function generateValidProCode() {
@@ -809,10 +903,14 @@
         box.classList.add("border-emeraldacc/40", "bg-emeraldacc/10", "text-emerald-300");
         badge.textContent = dict.badgePro;
         badge.className = "shrink-0 whitespace-nowrap rounded-full bg-emeraldacc/15 px-3 py-1 text-xs font-bold text-emeraldacc border border-emeraldacc/30";
+        setTrialLockState(false);
       } else {
         box.classList.add("border-rose-500/40", "bg-rose-500/10", "text-rose-300");
-        badge.textContent = dict.badgeFree;
-        badge.className = "shrink-0 whitespace-nowrap rounded-full bg-slate-800 px-3 py-1 text-xs font-semibold text-slate-300 border border-slate-700";
+        const expired = isTrialExpired(TRIAL_DAYS);
+        badge.textContent = expired ? dict.badgeExpired : dict.badgeFree;
+        badge.className = expired
+          ? "shrink-0 whitespace-nowrap rounded-full bg-rose-500/15 px-3 py-1 text-xs font-bold text-rose-300 border border-rose-500/40"
+          : "shrink-0 whitespace-nowrap rounded-full bg-slate-800 px-3 py-1 text-xs font-semibold text-slate-300 border border-slate-700";
       }
 
       box.textContent = message;
@@ -828,9 +926,13 @@
         localStorage.removeItem(PRO_CODE_STORAGE_KEY);
         const box = document.getElementById("validation-result");
         const badge = document.getElementById("mockup-badge");
+        const expired = isTrialExpired(TRIAL_DAYS);
         box.classList.add("hidden");
-        badge.textContent = dict.badgeFree;
-        badge.className = "shrink-0 whitespace-nowrap rounded-full bg-slate-800 px-3 py-1 text-xs font-semibold text-slate-300 border border-slate-700";
+        badge.textContent = expired ? dict.badgeExpired : dict.badgeFree;
+        badge.className = expired
+          ? "shrink-0 whitespace-nowrap rounded-full bg-rose-500/15 px-3 py-1 text-xs font-bold text-rose-300 border border-rose-500/40"
+          : "shrink-0 whitespace-nowrap rounded-full bg-slate-800 px-3 py-1 text-xs font-semibold text-slate-300 border border-slate-700";
+        setTrialLockState(expired);
       }
     }
 
@@ -1015,11 +1117,13 @@
     }
 
     function focusDocForm() {
+      if (enforceTrialPeriod(TRIAL_DAYS)) return;
       const inp = document.getElementById("doc-name");
       if (inp) inp.focus();
     }
 
     function triggerScanDocument() {
+      if (enforceTrialPeriod(TRIAL_DAYS)) return;
       const inp = document.getElementById("doc-scan-input");
       if (inp) inp.click();
     }
@@ -1077,6 +1181,7 @@
     }
 
     async function handleScanFile(inputEl) {
+      if (enforceTrialPeriod(TRIAL_DAYS)) return;
       const file = inputEl.files && inputEl.files[0];
       if (!file) return;
 
@@ -1136,6 +1241,7 @@
 
     function saveDocument(event) {
       event.preventDefault();
+      if (enforceTrialPeriod(TRIAL_DAYS)) return;
       const name = document.getElementById("doc-name").value.trim();
       const store = document.getElementById("doc-store").value.trim();
       const date = document.getElementById("doc-date").value;
@@ -1158,12 +1264,14 @@
     }
 
     function deleteDocument(id) {
+      if (enforceTrialPeriod(TRIAL_DAYS)) return;
       const updated = loadDocs().filter((d) => d.id !== id);
       saveDocs(updated);
       renderDocs();
     }
 
     function selectAlertDays(days) {
+      if (enforceTrialPeriod(TRIAL_DAYS)) return;
       alertPrefs.alertDays = days;
       savePrefs();
       renderAlertDaysUI();
@@ -1250,6 +1358,7 @@
     }
 
     function cycleSoundPreset() {
+      if (enforceTrialPeriod(TRIAL_DAYS)) return;
       const nextIndex = (alertPrefs.soundIndex + 1) % SOUND_PRESETS.length;
       const nextPreset = SOUND_PRESETS[nextIndex];
       alertPrefs.soundIndex = nextIndex;
@@ -1270,6 +1379,7 @@
     }
 
     async function playAlertSound() {
+      if (enforceTrialPeriod(TRIAL_DAYS)) return;
       try {
         const preset = SOUND_PRESETS[alertPrefs.soundIndex % SOUND_PRESETS.length];
         if (preset && preset.isPhoneOption && alertPrefs.customSoundUrl) {
@@ -1337,6 +1447,7 @@
         .replaceAll('"', "&quot;");
     }
 
+    getOrInitTrialStart();
     renderAlertDaysUI();
     renderDocs();
     applySiteLanguage();
@@ -1357,6 +1468,8 @@
       } else if (storedRef && !savedCode) {
         checkPaidRefAndActivate(storedRef, 1);
       }
+
+      enforceTrialPeriod(TRIAL_DAYS);
     })();
   </script>
 </body>
