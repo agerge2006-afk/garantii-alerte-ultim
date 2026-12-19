@@ -437,9 +437,27 @@
       <div class="font-bold text-white">Garanții &amp; Alerte</div>
       <div data-i18n="footerText">Aplicație Android pentru evidența garanțiilor și termenelor limită.</div>
     </div>
+      <div class="mx-auto mt-4 max-w-4xl px-4">
+        <button id="admin-toggle" type="button" aria-expanded="false" aria-controls="admin-panel" class="rounded-lg border border-slate-700 px-3 py-2 text-xs text-slate-400 hover:text-white hover:border-slate-500 transition" data-i18n="adminOpen">Administrare</button>
+        <section id="admin-panel" class="hidden mx-auto mt-3 max-w-md rounded-2xl border border-slate-700 bg-slate-900 p-4 text-left" aria-label="Administrare">
+          <h2 class="mb-3 text-base font-bold text-white" data-i18n="adminTitle">Acces administrator</h2>
+          <form id="admin-login-form" class="space-y-3">
+            <label for="admin-password" class="block text-sm text-slate-300" data-i18n="adminPassword">Parolă administrator</label>
+            <input id="admin-password" type="password" autocomplete="current-password" required class="w-full rounded-xl border border-slate-700 bg-slate-800 px-3 py-3 text-base text-white outline-none focus:border-amber-400" />
+            <button type="submit" class="w-full rounded-xl bg-amber-400 px-4 py-3 text-sm font-bold text-slate-950 hover:bg-amber-300 transition" data-i18n="adminLogin">Autentificare</button>
+          </form>
+          <div id="admin-authenticated" class="hidden space-y-3">
+            <p class="text-sm font-semibold text-emerald-300" data-i18n="adminReady">Acces administrator confirmat.</p>
+            <p class="text-xs leading-relaxed text-slate-400" data-i18n="adminFuture">Modulele administrative vor fi activate aici după implementarea lor în siguranță.</p>
+            <button id="admin-logout" type="button" class="rounded-xl border border-slate-700 bg-slate-800 px-4 py-2 text-sm font-semibold text-slate-200 hover:bg-slate-700" data-i18n="adminLogout">Deconectare</button>
+          </div>
+          <p id="admin-message" role="status" aria-live="polite" class="mt-3 text-xs text-slate-400"></p>
+        </section>
+      </div>
   </footer>
 
   <script>
+    const ADMIN_API_URL = "https://garantii-admin-api.agerge2006.workers.dev";
     const APK_DOWNLOAD_URL = "https://github.com/agerge2006-afk/garantii-alerte/releases/download/v1.1.0/app-debug.apk";
     const STRIPE_PAYMENT_LINK = "https://buy.stripe.com/00w7sN861aUb8n4aDK0oM00";
     const PRO_WORKER_URL = "https://garantii-pro-worker.agerge2006.workers.dev";
@@ -554,6 +572,7 @@
         copyBtn: "Copiază",
         copiedBtn: "Copiat ✓",
         footerText: "Aplicație Android pentru evidența garanțiilor și termenelor limită.",
+        adminOpen: "Administrare", adminTitle: "Acces administrator", adminPassword: "Parolă administrator", adminLogin: "Autentificare", adminLogout: "Deconectare", adminChecking: "Se verifică sesiunea...", adminNeedLogin: "Autentificarea este necesară.", adminReady: "Acces administrator confirmat.", adminUnavailable: "Nu s-a putut contacta serviciul de administrare.", adminFuture: "Modulele administrative vor fi activate aici după implementarea lor în siguranță.",
         errFormat: "Format invalid. Folosește modelul PRO-XXXX-XXXX (8 caractere alfanumerice).",
         errSum: (sum, rem) => `Suma ASCII este ${sum}, iar ${sum} % 7 = ${rem} (trebuie să fie 0).`,
         okCode: (sum) => `Cod valid! Suma ASCII (${sum}) este divizibilă cu 7.`,
@@ -655,6 +674,7 @@
         copyBtn: "Copy",
         copiedBtn: "Copied ✓",
         footerText: "Android app for tracking warranties and deadlines.",
+        adminOpen: "Admin", adminTitle: "Administrator access", adminPassword: "Administrator password", adminLogin: "Sign in", adminLogout: "Sign out", adminChecking: "Checking session...", adminNeedLogin: "Authentication is required.", adminReady: "Administrator access confirmed.", adminUnavailable: "Could not contact the administration service.", adminFuture: "Administrative modules will be enabled here after they are implemented securely.",
         errFormat: "Invalid format. Use PRO-XXXX-XXXX (8 alphanumeric characters).",
         errSum: (sum, rem) => `ASCII sum is ${sum}, and ${sum} % 7 = ${rem} (must be 0).`,
         okCode: (sum) => `Valid code! ASCII sum (${sum}) is divisible by 7.`,
@@ -1446,6 +1466,89 @@
         .replaceAll(">", "&gt;")
         .replaceAll('"', "&quot;");
     }
+
+    // Administrare separată: parola nu este stocată în browser.
+    function setAdminMessage(message, isError = false) {
+      const el = document.getElementById("admin-message");
+      if (!el) return;
+      el.textContent = message || "";
+      el.className = "mt-3 text-xs " + (isError ? "text-rose-300" : "text-slate-400");
+    }
+
+    async function adminApiRequest(path, options = {}) {
+      const response = await fetch(ADMIN_API_URL + path, {
+        ...options,
+        credentials: "include",
+        headers: {
+          ...(options.body ? { "Content-Type": "application/json" } : {}),
+          ...(options.headers || {})
+        }
+      });
+      let data = {};
+      try { data = await response.json(); } catch {}
+      if (!response.ok) {
+        throw new Error(data.error || (response.status === 401 ? tr().adminNeedLogin : "Eroare HTTP " + response.status));
+      }
+      return data;
+    }
+
+    async function checkAdminSession() {
+      const loginForm = document.getElementById("admin-login-form");
+      const authenticated = document.getElementById("admin-authenticated");
+      setAdminMessage(tr().adminChecking);
+      try {
+        await adminApiRequest("/admin/status");
+        loginForm.classList.add("hidden");
+        authenticated.classList.remove("hidden");
+        setAdminMessage("");
+      } catch (error) {
+        loginForm.classList.remove("hidden");
+        authenticated.classList.add("hidden");
+        setAdminMessage(
+          error.message === tr().adminNeedLogin ? tr().adminNeedLogin : tr().adminUnavailable,
+          error.message !== tr().adminNeedLogin
+        );
+      }
+    }
+
+    document.getElementById("admin-toggle").addEventListener("click", async () => {
+      const panel = document.getElementById("admin-panel");
+      const button = document.getElementById("admin-toggle");
+      const willOpen = panel.classList.contains("hidden");
+      panel.classList.toggle("hidden", !willOpen);
+      button.setAttribute("aria-expanded", String(willOpen));
+      if (willOpen) await checkAdminSession();
+    });
+
+    document.getElementById("admin-login-form").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const input = document.getElementById("admin-password");
+      const password = input.value;
+      if (!password) return;
+      setAdminMessage(tr().adminChecking);
+      try {
+        await adminApiRequest("/admin/login", {
+          method: "POST",
+          body: JSON.stringify({ password })
+        });
+        await checkAdminSession();
+      } catch (error) {
+        setAdminMessage(error.message || tr().adminUnavailable, true);
+      } finally {
+        input.value = "";
+      }
+    });
+
+    document.getElementById("admin-logout").addEventListener("click", async () => {
+      try {
+        await adminApiRequest("/admin/logout", { method: "POST" });
+        document.getElementById("admin-login-form").classList.remove("hidden");
+        document.getElementById("admin-authenticated").classList.add("hidden");
+        setAdminMessage(tr().adminNeedLogin);
+      } catch (error) {
+        setAdminMessage(error.message || tr().adminUnavailable, true);
+      }
+    });
 
     getOrInitTrialStart();
     renderAlertDaysUI();
