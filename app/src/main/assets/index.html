@@ -381,44 +381,6 @@
     </div>
   </section>
 
-  <!-- Verificare & Generator Local -->
-  <section id="activare" class="border-t border-borderdark bg-cardbg/40 py-12 sm:py-16">
-    <div class="mx-auto max-w-4xl px-4 sm:px-6">
-      <div class="rounded-3xl border border-borderdark bg-cardbg p-5 sm:p-8 shadow-xl space-y-4">
-        <div class="inline-flex items-center gap-2 rounded-full bg-amberacc/10 px-3 py-1 text-xs font-bold text-amberacc">
-          <span data-i18n="valKicker">🧪 Verificare &amp; Generator Local</span>
-        </div>
-        <h2 class="text-2xl font-extrabold text-white sm:text-3xl" data-i18n="valTitle">Testează coduri PRO-XXXX-XXXX</h2>
-        <p class="text-sm text-slate-300" data-i18n="valDesc">
-          Validarea locală verifică formatul PRO-XXXX-XXXX și regula sumei ASCII a celor 8 caractere (sum % 7 === 0).
-        </p>
-
-        <input
-          id="code-input"
-          type="text"
-          maxlength="13"
-          placeholder="EX: PRO-ABCD-EFGH"
-          oninput="handleCodeInput(this)"
-          class="w-full rounded-2xl border border-slate-700 bg-slatebg px-4 py-3.5 font-mono text-base uppercase tracking-wider text-white placeholder-slate-500 focus:border-amberacc focus:outline-none"
-        />
-
-        <div class="space-y-3">
-          <button type="button" onclick="validateCurrentCode()" class="w-full rounded-2xl bg-emeraldacc px-5 py-3.5 text-sm font-extrabold text-slate-950 hover:bg-emerald-400 transition" data-i18n="valBtn">
-            Validează cod
-          </button>
-          <button type="button" onclick="generateAndFillCode()" class="w-full rounded-2xl border border-amberacc/40 bg-amberacc/10 px-5 py-3.5 text-sm font-bold text-amberacc hover:bg-amberacc/20 transition" data-i18n="genBtn">
-            Generează cod test
-          </button>
-          <button id="copy-code-btn" type="button" onclick="copyCurrentCode()" class="w-full rounded-2xl border border-slate-700 bg-slate-800 px-4 py-3 text-sm font-semibold text-slate-200 hover:bg-slate-700 transition" data-i18n="copyBtn">
-            Copiază
-          </button>
-        </div>
-
-        <div id="validation-result" class="hidden rounded-2xl border px-4 py-3 text-sm font-medium"></div>
-      </div>
-    </div>
-  </section>
-
   <!-- Footer -->
   <footer class="border-t border-borderdark bg-slatebg py-8 text-center text-xs sm:text-sm text-slate-400">
     <div class="mx-auto max-w-4xl px-4 space-y-2">
@@ -1337,5 +1299,152 @@
       }
     })();
   </script>
+
+  <!-- Autentificare administrator -->
+  <section id="admin-auth-panel" class="border-t border-borderdark bg-slate-950/70 py-8">
+    <div class="mx-auto max-w-4xl px-4 sm:px-6">
+      <details class="rounded-2xl border border-slate-800 bg-cardbg p-4">
+        <summary class="cursor-pointer select-none text-sm font-semibold text-slate-400">Acces administrator</summary>
+        <div class="mt-4 max-w-md space-y-3">
+          <p class="text-sm text-slate-300">Autentificare securizată pentru administrarea aplicației.</p>
+          <form id="admin-login-form" class="space-y-3">
+            <label for="admin-password" class="block text-sm font-medium text-slate-200">Parolă administrator</label>
+            <input id="admin-password" name="password" type="password" required minlength="13" maxlength="13" autocomplete="current-password" class="w-full rounded-xl border border-slate-700 bg-slate-900 px-4 py-3 text-sm text-white placeholder-slate-500 focus:border-amberacc focus:outline-none" placeholder="Introdu parola de 13 caractere" />
+            <button id="admin-login-button" type="submit" class="w-full rounded-xl bg-amberacc px-4 py-3 text-sm font-bold text-slate-950 hover:bg-amber-400">Autentificare</button>
+          </form>
+          <div id="admin-authenticated" class="hidden space-y-3">
+            <p class="rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3 py-2 text-sm text-emerald-300">Sesiune de administrator activă.</p>
+            <button id="admin-logout-button" type="button" class="rounded-xl border border-slate-700 bg-slate-800 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-700">Deconectare</button>
+              <!-- Verificare & Generator Local -->
+              <section id="activare" class="border-t border-borderdark bg-cardbg/40 py-12 sm:py-16">
+                <div class="mx-auto max-w-4xl px-4 sm:px-6">
+                  <div class="rounded-3xl border border-borderdark bg-cardbg p-5 sm:p-8 shadow-xl space-y-4">
+                    <div class="inline-flex items-center gap-2 rounded-full bg-amberacc/10 px-3 py-1 text-xs font-bold text-amberacc">
+                      <span data-i18n="valKicker">🧪 Verificare &amp; Generator Local</span>
+                    </div>
+                    <h2 class="text-2xl font-extrabold text-white sm:text-3xl" data-i18n="valTitle">Testează coduri PRO-XXXX-XXXX</h2>
+                    <p class="text-sm text-slate-300" data-i18n="valDesc">
+                      Validarea locală verifică formatul PRO-XXXX-XXXX și regula sumei ASCII a celor 8 caractere (sum % 7 === 0).
+                    </p>
+            
+                    <input
+                      id="code-input"
+                      type="text"
+                      maxlength="13"
+                      placeholder="EX: PRO-ABCD-EFGH"
+                      oninput="handleCodeInput(this)"
+                      class="w-full rounded-2xl border border-slate-700 bg-slatebg px-4 py-3.5 font-mono text-base uppercase tracking-wider text-white placeholder-slate-500 focus:border-amberacc focus:outline-none"
+                    />
+            
+                    <div class="space-y-3">
+                      <button type="button" onclick="validateCurrentCode()" class="w-full rounded-2xl bg-emeraldacc px-5 py-3.5 text-sm font-extrabold text-slate-950 hover:bg-emerald-400 transition" data-i18n="valBtn">
+                        Validează cod
+                      </button>
+                      <button type="button" onclick="generateAndFillCode()" class="w-full rounded-2xl border border-amberacc/40 bg-amberacc/10 px-5 py-3.5 text-sm font-bold text-amberacc hover:bg-amberacc/20 transition" data-i18n="genBtn">
+                        Generează cod test
+                      </button>
+                      <button id="copy-code-btn" type="button" onclick="copyCurrentCode()" class="w-full rounded-2xl border border-slate-700 bg-slate-800 px-4 py-3 text-sm font-semibold text-slate-200 hover:bg-slate-700 transition" data-i18n="copyBtn">
+                        Copiază
+                      </button>
+                    </div>
+            
+                    <div id="validation-result" class="hidden rounded-2xl border px-4 py-3 text-sm font-medium"></div>
+                  </div>
+                </div>
+              </section>
+          </div>
+          <p id="admin-auth-message" role="status" aria-live="polite" class="text-sm text-slate-400"></p>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <script>
+    (() => {
+      const ADMIN_API_URL = "https://garantii-admin-api.agerge2006.workers.dev";
+      const form = document.getElementById("admin-login-form");
+      const passwordInput = document.getElementById("admin-password");
+      const loginButton = document.getElementById("admin-login-button");
+      const logoutButton = document.getElementById("admin-logout-button");
+      const authenticatedPanel = document.getElementById("admin-authenticated");
+      const message = document.getElementById("admin-auth-message");
+
+      function showAuthenticated(authenticated) {
+        form.classList.toggle("hidden", authenticated);
+        authenticatedPanel.classList.toggle("hidden", !authenticated);
+        if (!authenticated) passwordInput.value = "";
+      }
+
+      async function checkAdminSession() {
+        try {
+          const response = await fetch(ADMIN_API_URL + "/admin/status", {
+            method: "GET",
+            credentials: "include",
+            cache: "no-store"
+          });
+          const data = await response.json();
+          const authenticated = response.ok && data.status === "authenticated";
+          showAuthenticated(authenticated);
+          message.textContent = authenticated ? "Ești autentificat ca administrator." : "";
+        } catch {
+          showAuthenticated(false);
+          message.textContent = "Nu s-a putut verifica sesiunea. Verifică conexiunea.";
+        }
+      }
+
+      form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const password = passwordInput.value;
+        if (password.length !== 13 || !/[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>/?]/.test(password)) {
+          message.textContent = "Parola trebuie să aibă exact 13 caractere și cel puțin un simbol special.";
+          return;
+        }
+
+        loginButton.disabled = true;
+        loginButton.textContent = "Se verifică...";
+        message.textContent = "";
+        try {
+          const response = await fetch(ADMIN_API_URL + "/admin/login", {
+            method: "POST",
+            credentials: "include",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ password })
+          });
+          const data = await response.json();
+          if (!response.ok || data.status !== "authenticated") {
+            throw new Error(data.error || "Autentificare eșuată.");
+          }
+          showAuthenticated(true);
+          message.textContent = "Autentificare reușită. Sesiunea expiră după 8 ore.";
+        } catch (error) {
+          showAuthenticated(false);
+          message.textContent = error.message || "Nu s-a putut realiza autentificarea.";
+        } finally {
+          loginButton.disabled = false;
+          loginButton.textContent = "Autentificare";
+        }
+      });
+
+      logoutButton.addEventListener("click", async () => {
+        logoutButton.disabled = true;
+        try {
+          const response = await fetch(ADMIN_API_URL + "/admin/logout", {
+            method: "POST",
+            credentials: "include"
+          });
+          if (!response.ok) throw new Error("Deconectarea nu a reușit.");
+          showAuthenticated(false);
+          message.textContent = "Ai fost deconectat.";
+        } catch (error) {
+          message.textContent = error.message || "Eroare la deconectare.";
+        } finally {
+          logoutButton.disabled = false;
+        }
+      });
+
+      checkAdminSession();
+    })();
+  </script>
+
 </body>
 </html>
