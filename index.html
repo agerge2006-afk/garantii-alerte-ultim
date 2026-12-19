@@ -393,44 +393,6 @@
     </div>
   </section>
 
-  <!-- Verificare & Generator Local -->
-  <section id="activare" class="border-t border-borderdark bg-cardbg/40 py-12 sm:py-16">
-    <div class="mx-auto max-w-4xl px-4 sm:px-6">
-      <div class="rounded-3xl border border-borderdark bg-cardbg p-5 sm:p-8 shadow-xl space-y-4">
-        <div class="inline-flex items-center gap-2 rounded-full bg-amberacc/10 px-3 py-1 text-xs font-bold text-amberacc">
-          <span data-i18n="valKicker">🧪 Verificare &amp; Generator Local</span>
-        </div>
-        <h2 class="text-2xl font-extrabold text-white sm:text-3xl" data-i18n="valTitle">Testează coduri PRO-XXXX-XXXX</h2>
-        <p class="text-sm text-slate-300" data-i18n="valDesc">
-          Validarea locală verifică formatul PRO-XXXX-XXXX și regula sumei ASCII a celor 8 caractere (sum % 7 === 0).
-        </p>
-
-        <input
-          id="code-input"
-          type="text"
-          maxlength="13"
-          placeholder="EX: PRO-ABCD-EFGH"
-          oninput="handleCodeInput(this)"
-          class="w-full rounded-2xl border border-slate-700 bg-slatebg px-4 py-3.5 font-mono text-base uppercase tracking-wider text-white placeholder-slate-500 focus:border-amberacc focus:outline-none"
-        />
-
-        <div class="space-y-3">
-          <button type="button" onclick="validateCurrentCode()" class="w-full rounded-2xl bg-emeraldacc px-5 py-3.5 text-sm font-extrabold text-slate-950 hover:bg-emerald-400 transition" data-i18n="valBtn">
-            Validează cod
-          </button>
-          <button type="button" onclick="generateAndFillCode()" class="w-full rounded-2xl border border-amberacc/40 bg-amberacc/10 px-5 py-3.5 text-sm font-bold text-amberacc hover:bg-amberacc/20 transition" data-i18n="genBtn">
-            Generează cod test
-          </button>
-          <button id="copy-code-btn" type="button" onclick="copyCurrentCode()" class="w-full rounded-2xl border border-slate-700 bg-slate-800 px-4 py-3 text-sm font-semibold text-slate-200 hover:bg-slate-700 transition" data-i18n="copyBtn">
-            Copiază
-          </button>
-        </div>
-
-        <div id="validation-result" class="hidden rounded-2xl border px-4 py-3 text-sm font-medium"></div>
-      </div>
-    </div>
-  </section>
-
   <!-- Footer -->
   <footer class="border-t border-borderdark bg-slatebg py-8 text-center text-xs sm:text-sm text-slate-400">
     <div class="mx-auto max-w-4xl px-4 space-y-2">
@@ -1488,6 +1450,43 @@
           <div id="admin-authenticated" class="hidden space-y-3">
             <p class="rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3 py-2 text-sm text-emerald-300">Sesiune de administrator activă.</p>
             <button id="admin-logout-button" type="button" class="rounded-xl border border-slate-700 bg-slate-800 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-700">Deconectare</button>
+            <!-- Verificare & Generator Local -->
+            <section id="activare" class="border-t border-borderdark bg-cardbg/40 py-12 sm:py-16">
+              <div class="mx-auto max-w-4xl px-4 sm:px-6">
+                <div class="rounded-3xl border border-borderdark bg-cardbg p-5 sm:p-8 shadow-xl space-y-4">
+                  <div class="inline-flex items-center gap-2 rounded-full bg-amberacc/10 px-3 py-1 text-xs font-bold text-amberacc">
+                    <span data-i18n="valKicker">🧪 Verificare &amp; Generator Local</span>
+                  </div>
+                  <h2 class="text-2xl font-extrabold text-white sm:text-3xl" data-i18n="valTitle">Testează coduri PRO-XXXX-XXXX</h2>
+                  <p class="text-sm text-slate-300" data-i18n="valDesc">
+                    Validarea locală verifică formatul PRO-XXXX-XXXX și regula sumei ASCII a celor 8 caractere (sum % 7 === 0).
+                  </p>
+          
+                  <input
+                    id="code-input"
+                    type="text"
+                    maxlength="13"
+                    placeholder="EX: PRO-ABCD-EFGH"
+                    oninput="handleCodeInput(this)"
+                    class="w-full rounded-2xl border border-slate-700 bg-slatebg px-4 py-3.5 font-mono text-base uppercase tracking-wider text-white placeholder-slate-500 focus:border-amberacc focus:outline-none"
+                  />
+          
+                  <div class="space-y-3">
+                    <button type="button" onclick="validateCurrentCode()" class="w-full rounded-2xl bg-emeraldacc px-5 py-3.5 text-sm font-extrabold text-slate-950 hover:bg-emerald-400 transition" data-i18n="valBtn">
+                      Validează cod
+                    </button>
+                    <button type="button" onclick="generateAndFillCode()" class="w-full rounded-2xl border border-amberacc/40 bg-amberacc/10 px-5 py-3.5 text-sm font-bold text-amberacc hover:bg-amberacc/20 transition" data-i18n="genBtn">
+                      Generează cod test
+                    </button>
+                    <button id="copy-code-btn" type="button" onclick="copyCurrentCode()" class="w-full rounded-2xl border border-slate-700 bg-slate-800 px-4 py-3 text-sm font-semibold text-slate-200 hover:bg-slate-700 transition" data-i18n="copyBtn">
+                      Copiază
+                    </button>
+                  </div>
+          
+                  <div id="validation-result" class="hidden rounded-2xl border px-4 py-3 text-sm font-medium"></div>
+                </div>
+              </div>
+            </section>
           </div>
           <p id="admin-auth-message" role="status" aria-live="polite" class="text-sm text-slate-400"></p>
         </div>
