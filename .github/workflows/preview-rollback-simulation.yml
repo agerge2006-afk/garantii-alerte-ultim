@@ -1,0 +1,228 @@
+name: Preview rollback simulation - isolated
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: preview-rollback-simulation
+  cancel-in-progress: false
+
+jobs:
+  rollback-test:
+    if: github.ref == 'refs/heads/automation-test'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    env:
+      PREVIEW_WORKER_NAME: automation-test-garantii-alerte-ultim
+      PREVIEW_URL: https://automation-test-garantii-alerte-ultim.agerge2006.workers.dev
+
+    steps:
+      - name: Checkout automation-test only
+        uses: actions/checkout@v5
+        with:
+          ref: automation-test
+
+      - name: Guard - confirm Preview-only configuration
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF" = "refs/heads/automation-test"
+          test "$PREVIEW_WORKER_NAME" = "automation-test-garantii-alerte-ultim"
+          test "$PREVIEW_URL" = "https://automation-test-garantii-alerte-ultim.agerge2006.workers.dev"
+          test -s wrangler.preview.jsonc
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          config = json.loads(Path("wrangler.preview.jsonc").read_text(encoding="utf-8"))
+          assert config.get("name") == "automation-test-garantii-alerte-ultim", "Preview Worker name mismatch"
+          assert config.get("assets", {}).get("directory") == "./dist", "Unexpected assets directory"
+          assert "main" not in config, "Unexpected Worker script entry point"
+          print("Preview configuration guard passed.")
+          PY
+          if grep -Fq '"name": "garantii-alerte-ultim"' wrangler.preview.jsonc; then
+            echo "Production Worker name detected. Stopping."
+            exit 1
+          fi
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      - name: Snapshot current Preview version A and verify checksums
+        id: snapshot
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p preview-snapshot
+          curl --fail --silent --show-error --retry 3 --retry-delay 3 \
+            -H "Cache-Control: no-cache" \
+            "$PREVIEW_URL/?rollback_snapshot=$GITHUB_RUN_ID" \
+            -o preview-snapshot/index.html
+          curl --fail --silent --show-error --retry 3 --retry-delay 3 \
+            -H "Cache-Control: no-cache" \
+            "$PREVIEW_URL/sitemap.xml?rollback_snapshot=$GITHUB_RUN_ID" \
+            -o preview-snapshot/sitemap.xml
+          grep -qi "<html" preview-snapshot/index.html
+          grep -qi "<title" preview-snapshot/index.html
+          grep -qi "<urlset" preview-snapshot/sitemap.xml
+          if grep -Fq "PREVIEW_ROLLBACK_TEST_B_$GITHUB_RUN_ID" preview-snapshot/index.html; then
+            echo "Preview already contains this test marker. Stopping."
+            exit 1
+          fi
+          {
+            echo "Snapshot: current Preview version A"
+            echo "Worker: $PREVIEW_WORKER_NAME"
+            echo "URL: $PREVIEW_URL"
+            echo "Workflow run: $GITHUB_RUN_ID"
+            echo "Commit: $GITHUB_SHA"
+            echo "Created UTC: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+            echo "Scope: index.html and sitemap.xml only"
+          } > preview-snapshot/SNAPSHOT-INFO.txt
+          cd preview-snapshot
+          sha256sum index.html sitemap.xml > SHA256SUMS.txt
+          sha256sum --check SHA256SUMS.txt
+          cd ..
+          echo "Preview version A captured and verified."
+
+      - name: Archive Preview version A before test
+        if: steps.snapshot.outcome == 'success'
+        uses: actions/upload-artifact@v7
+        with:
+          name: Preview-Version-A-Snapshot-${{ github.run_number }}
+          path: preview-snapshot/
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Prepare temporary test version B from snapshot A
+        if: steps.snapshot.outcome == 'success'
+        shell: bash
+        env:
+          TEST_MARKER: PREVIEW_ROLLBACK_TEST_B_${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          cd preview-snapshot
+          sha256sum --check SHA256SUMS.txt
+          cd ..
+          mkdir -p dist
+          cp preview-snapshot/index.html dist/index.html
+          cp preview-snapshot/sitemap.xml dist/sitemap.xml
+          python - <<'PY'
+          import os
+          from pathlib import Path
+          path = Path("dist/index.html")
+          html = path.read_text(encoding="utf-8")
+          marker = os.environ["TEST_MARKER"]
+          if "</body>" not in html.lower():
+              raise SystemExit("Snapshot HTML has no closing body tag; refusing to alter it.")
+          if marker in html:
+              raise SystemExit("Test marker already exists.")
+          pos = html.lower().rfind("</body>")
+          html = html[:pos] + f"<!-- {marker} -->\n" + html[pos:]
+          path.write_text(html, encoding="utf-8")
+          PY
+          grep -Fq "$TEST_MARKER" dist/index.html
+          test -s dist/sitemap.xml
+          test "$(find dist -maxdepth 1 -type f | wc -l)" -eq 2
+          echo "Temporary version B prepared from the captured Preview snapshot."
+
+      - name: Deploy temporary version B to Preview only
+        id: deploy_b
+        if: steps.snapshot.outcome == 'success'
+        continue-on-error: true
+        shell: bash
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+          test -n "$CLOUDFLARE_API_TOKEN"
+          test -n "$CLOUDFLARE_ACCOUNT_ID"
+          test "$PREVIEW_WORKER_NAME" = "automation-test-garantii-alerte-ultim"
+          npx --yes wrangler@4.176.0 deploy --config wrangler.preview.jsonc --message "Rollback simulation B - run $GITHUB_RUN_ID"
+
+      - name: Verify temporary version B
+        id: verify_b
+        if: steps.deploy_b.outcome == 'success'
+        continue-on-error: true
+        shell: bash
+        env:
+          TEST_MARKER: PREVIEW_ROLLBACK_TEST_B_${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --retry 6 --retry-delay 5 \
+            -H "Cache-Control: no-cache" \
+            "$PREVIEW_URL/?rollback_verify_b=$GITHUB_RUN_ID" \
+            -o "$RUNNER_TEMP/preview-version-b.html"
+          grep -Fq "$TEST_MARKER" "$RUNNER_TEMP/preview-version-b.html"
+          echo "Temporary version B is visible on Preview."
+
+      - name: Restore captured version A to Preview
+        id: restore_a
+        if: always() && steps.snapshot.outcome == 'success'
+        continue-on-error: true
+        shell: bash
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+          cd preview-snapshot
+          sha256sum --check SHA256SUMS.txt
+          cd ..
+          rm -rf dist
+          mkdir -p dist
+          cp preview-snapshot/index.html dist/index.html
+          cp preview-snapshot/sitemap.xml dist/sitemap.xml
+          cmp -s preview-snapshot/index.html dist/index.html
+          cmp -s preview-snapshot/sitemap.xml dist/sitemap.xml
+          test "$PREVIEW_WORKER_NAME" = "automation-test-garantii-alerte-ultim"
+          test -n "$CLOUDFLARE_API_TOKEN"
+          test -n "$CLOUDFLARE_ACCOUNT_ID"
+          npx --yes wrangler@4.176.0 deploy --config wrangler.preview.jsonc --message "Rollback restore A - run $GITHUB_RUN_ID"
+
+      - name: Verify restored version A
+        id: verify_a
+        if: always() && steps.restore_a.outcome == 'success'
+        continue-on-error: true
+        shell: bash
+        env:
+          TEST_MARKER: PREVIEW_ROLLBACK_TEST_B_${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --retry 6 --retry-delay 5 \
+            -H "Cache-Control: no-cache" \
+            "$PREVIEW_URL/?rollback_verify_a=$GITHUB_RUN_ID" \
+            -o "$RUNNER_TEMP/restored-version-a.html"
+          curl --fail --silent --show-error --retry 6 --retry-delay 5 \
+            -H "Cache-Control: no-cache" \
+            "$PREVIEW_URL/sitemap.xml?rollback_verify_a=$GITHUB_RUN_ID" \
+            -o "$RUNNER_TEMP/restored-sitemap.xml"
+          cmp -s preview-snapshot/index.html "$RUNNER_TEMP/restored-version-a.html"
+          cmp -s preview-snapshot/sitemap.xml "$RUNNER_TEMP/restored-sitemap.xml"
+          if grep -Fq "$TEST_MARKER" "$RUNNER_TEMP/restored-version-a.html"; then
+            echo "Test marker remains after restoration."
+            exit 1
+          fi
+          echo "Version A restored: HTTP content matches the original Preview snapshot byte-for-byte."
+
+      - name: Final result
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "Snapshot: ${{ steps.snapshot.outcome }}"
+          echo "Deploy B: ${{ steps.deploy_b.outcome }}"
+          echo "Verify B: ${{ steps.verify_b.outcome }}"
+          echo "Restore A: ${{ steps.restore_a.outcome }}"
+          echo "Verify A: ${{ steps.verify_a.outcome }}"
+          test "${{ steps.snapshot.outcome }}" = "success"
+          test "${{ steps.deploy_b.outcome }}" = "success"
+          test "${{ steps.verify_b.outcome }}" = "success"
+          test "${{ steps.restore_a.outcome }}" = "success"
+          test "${{ steps.verify_a.outcome }}" = "success"
+          echo "ROLLBACK SIMULATION PASSED. Preview returned to version A. Production and APK were not touched."
