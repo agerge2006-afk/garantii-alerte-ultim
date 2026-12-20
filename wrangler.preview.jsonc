@@ -1,6 +1,6 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "automation-test-garantii-alerte-ultim",
+  "name": "admin-ui-preview-clean-garantii-alerte",
   "compatibility_date": "2026-12-16",
   "observability": {
     "enabled": true
