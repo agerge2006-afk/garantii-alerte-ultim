@@ -1,0 +1,93 @@
+name: Admin UI Preview - isolated deploy
+
+on:
+  push:
+    branches:
+      - admin-ui-preview-clean
+    paths:
+      - ADMIN-PREVIEW-DEPLOY-REQUEST.txt
+
+permissions:
+  contents: read
+
+concurrency:
+  group: admin-ui-preview-clean-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy-admin-preview:
+    if: github.ref == 'refs/heads/admin-ui-preview-clean'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      EXPECTED_WORKER_NAME: admin-ui-preview-clean-garantii-alerte
+      EXPECTED_PREVIEW_URL: https://admin-ui-preview-clean-garantii-alerte.agerge2006.workers.dev
+
+    steps:
+      - name: Checkout isolated Admin Preview branch
+        uses: actions/checkout@v5
+        with:
+          ref: admin-ui-preview-clean
+
+      - name: Guard - verify isolated target and explicit request
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF" = "refs/heads/admin-ui-preview-clean"
+          test -s ADMIN-PREVIEW-DEPLOY-REQUEST.txt
+          grep -qx "DEPLOY_ADMIN_UI_PREVIEW" ADMIN-PREVIEW-DEPLOY-REQUEST.txt
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          config = json.loads(Path("wrangler.preview.jsonc").read_text(encoding="utf-8"))
+          expected = "admin-ui-preview-clean-garantii-alerte"
+          assert config.get("name") == expected, "Admin Preview Worker name mismatch"
+          assert config.get("assets", {}).get("directory") == "./dist", "Unexpected assets directory"
+          assert config.get("previews") == {}, "Preview configuration mismatch"
+          assert "main" not in config, "Unexpected Worker script entry point"
+          assert config.get("name") not in {"garantii-alerte-ultim", "automation-test-garantii-alerte-ultim"}, "Protected Worker target detected"
+          print("Admin Preview isolation guard passed.")
+          PY
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      - name: Install dependencies and build isolated site
+        run: |
+          set -euo pipefail
+          npm install --no-audit --no-fund
+          npm run build
+          test -s dist/index.html
+          test -s dist/sitemap.xml
+          test "$(find dist -maxdepth 1 -type f | wc -l)" -eq 2
+          cmp -s index.html dist/index.html
+          cmp -s sitemap.xml dist/sitemap.xml
+
+      - name: Deploy only to the dedicated Admin Preview Worker
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+          test -n "$CLOUDFLARE_API_TOKEN"
+          test -n "$CLOUDFLARE_ACCOUNT_ID"
+          npx --yes wrangler@4.176.0 deploy --config wrangler.preview.jsonc --message "Isolated Admin UI Preview - $GITHUB_SHA"
+
+      - name: Verify deployed Admin Preview
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --retry 6 --retry-delay 5 \
+            -H "Cache-Control: no-cache, no-store" \
+            "$EXPECTED_PREVIEW_URL/" -o "$RUNNER_TEMP/admin-preview.html"
+          grep -qi "<html" "$RUNNER_TEMP/admin-preview.html"
+          grep -qi "<title" "$RUNNER_TEMP/admin-preview.html"
+          if grep -Fq "Preview izolat: interfața Admin este afișată fără conectare la API." "$RUNNER_TEMP/admin-preview.html"; then
+            echo "Isolated Admin UI is present and the production Admin API remains disconnected."
+          else
+            echo "Expected isolated Admin Preview notice was not found."
+            exit 1
+          fi
+          echo "Admin Preview deployment and HTTP verification passed."
