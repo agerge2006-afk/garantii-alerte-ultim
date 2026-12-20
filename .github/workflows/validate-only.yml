@@ -48,6 +48,24 @@ jobs:
           print("Verificarea structurii HTML a trecut.")
           PY
 
+      - name: Setup Node.js pentru site
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - name: Construieste si verifica directorul public izolat
+        run: |
+          set -euo pipefail
+          npm run build
+          test -s dist/index.html
+          test -s dist/sitemap.xml
+          test "$(find dist -type f | wc -l)" -eq 2
+          test ! -e dist/app
+          test ! -e dist/.github
+          cmp -s index.html dist/index.html
+          cmp -s sitemap.xml dist/sitemap.xml
+          echo "Directorul public contine exclusiv index.html si sitemap.xml."
+
       - name: Pregateste cheia permanenta de semnare
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
