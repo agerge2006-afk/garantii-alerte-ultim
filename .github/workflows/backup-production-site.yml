@@ -1,7 +1,8 @@
 name: Backup production site - no publishing
 
 on:
-  workflow_dispatch:
+  push:
+    branches: [ automation-test ]
 
 permissions:
   contents: read
