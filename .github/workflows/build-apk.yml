@@ -11,6 +11,10 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      ANDROID_KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+      ANDROID_KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+      ANDROID_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
     steps:
       - name: Checkout cod
         uses: actions/checkout@v5
@@ -23,6 +27,22 @@ jobs:
 
       - name: Instaleaza Gradle
         uses: gradle/actions/setup-gradle@v6
+
+      - name: Pregateste cheia permanenta de semnare
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+        run: |
+          set -e
+          test -n "$KEYSTORE_BASE64" || { echo "Lipseste secretul KEYSTORE_BASE64"; exit 1; }
+          test -n "$ANDROID_KEYSTORE_PASSWORD" || { echo "Lipseste secretul KEYSTORE_PASSWORD"; exit 1; }
+          test -n "$ANDROID_KEY_ALIAS" || { echo "Lipseste secretul KEY_ALIAS"; exit 1; }
+          test -n "$ANDROID_KEY_PASSWORD" || { echo "Lipseste secretul KEY_PASSWORD"; exit 1; }
+          KEYSTORE_FILE="$RUNNER_TEMP/garantii-alerte-release.jks"
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE_FILE"
+          test -s "$KEYSTORE_FILE" || { echo "Fisierul keystore este gol"; exit 1; }
+          chmod 600 "$KEYSTORE_FILE"
+          echo "ANDROID_KEYSTORE_FILE=$KEYSTORE_FILE" >> "$GITHUB_ENV"
+          echo "Cheia permanenta a fost pregatita."
 
       - name: Asigura configurarea AndroidX in gradle.properties
         run: |
@@ -140,9 +160,15 @@ jobs:
           echo "Versiune APK: ${VERSION_NAME} (versionCode ${VERSION_CODE})"
           grep -E "versionCode|versionName" app/build.gradle
 
-      - name: Compileaza APK Debug
+      - name: Compileaza APK Debug semnat permanent
         run: |
           gradle assembleDebug --stacktrace
+
+      - name: Verifica semnatura APK
+        run: |
+          APK="app/build/outputs/apk/debug/app-debug.apk"
+          test -s "$APK"
+          "$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -n 1)/apksigner" verify --print-certs "$APK"
 
       - name: Incarca APK pentru descarcare (Artifact)
         uses: actions/upload-artifact@v7
