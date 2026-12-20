@@ -160,12 +160,27 @@ jobs:
           TEST_MARKER: PREVIEW_ROLLBACK_TEST_B_${{ github.run_id }}
         run: |
           set -euo pipefail
-          curl --fail --silent --show-error --retry 6 --retry-delay 5 \
-            -H "Cache-Control: no-cache" \
-            "$PREVIEW_URL/?rollback_verify_b=$GITHUB_RUN_ID" \
-            -o "$RUNNER_TEMP/preview-version-b.html"
-          grep -Fq "$TEST_MARKER" "$RUNNER_TEMP/preview-version-b.html"
-          echo "Temporary version B is visible on Preview."
+          # Allow time for the Preview edge to serve the newly deployed asset.
+          # Retry the content check itself; curl --retry only retries transport errors.
+          verified=false
+          for attempt in $(seq 1 12); do
+            curl --fail --silent --show-error \
+              -H "Cache-Control: no-cache, no-store" \
+              "$PREVIEW_URL/?rollback_verify_b=$GITHUB_RUN_ID&attempt=$attempt" \
+              -o "$RUNNER_TEMP/preview-version-b.html"
+            if grep -Fq "$TEST_MARKER" "$RUNNER_TEMP/preview-version-b.html"; then
+              verified=true
+              echo "Temporary version B is visible on Preview (attempt $attempt)."
+              break
+            fi
+            echo "Version B marker not visible yet (attempt $attempt/12); retrying in 5 seconds."
+            sleep 5
+          done
+          if [ "$verified" != "true" ]; then
+            echo "Version B marker was not found after 12 content checks."
+            echo "Downloaded HTML size: $(wc -c < "$RUNNER_TEMP/preview-version-b.html") bytes"
+            exit 1
+          fi
 
       - name: Restore captured version A to Preview
         id: restore_a
