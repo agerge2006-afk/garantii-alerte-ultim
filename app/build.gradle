@@ -14,12 +14,23 @@ android {
         versionName "1.0.0"
     }
 
+    signingConfigs {
+        permanent {
+            storeFile file(System.getenv("ANDROID_KEYSTORE_FILE") ?: "missing-release-key.jks")
+            storePassword System.getenv("ANDROID_KEYSTORE_PASSWORD")
+            keyAlias System.getenv("ANDROID_KEY_ALIAS")
+            keyPassword System.getenv("ANDROID_KEY_PASSWORD")
+        }
+    }
+
     buildTypes {
         release {
             minifyEnabled false
+            signingConfig signingConfigs.permanent
         }
         debug {
             minifyEnabled false
+            signingConfig signingConfigs.permanent
         }
     }
 
