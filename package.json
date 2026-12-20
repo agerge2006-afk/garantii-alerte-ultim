@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "description": "Organizator garantii si alerte expirare",
   "scripts": {
-    "build": "echo 'Static build ready'"
+    "build": "node scripts/build-site.mjs"
   },
   "dependencies": {
     "@capacitor/android": "^6.0.0",
