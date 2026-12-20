@@ -1,7 +1,11 @@
 name: Preview rollback simulation - isolated
 
 on:
-  workflow_dispatch:
+  push:
+    branches:
+      - automation-test
+    paths:
+      - PREVIEW-ROLLBACK-REQUEST.txt
 
 permissions:
   contents: read
@@ -31,6 +35,8 @@ jobs:
         run: |
           set -euo pipefail
           test "$GITHUB_REF" = "refs/heads/automation-test"
+          test -s PREVIEW-ROLLBACK-REQUEST.txt
+          grep -qx "RUN_PREVIEW_ROLLBACK" PREVIEW-ROLLBACK-REQUEST.txt
           test "$PREVIEW_WORKER_NAME" = "automation-test-garantii-alerte-ultim"
           test "$PREVIEW_URL" = "https://automation-test-garantii-alerte-ultim.agerge2006.workers.dev"
           test -s wrangler.preview.jsonc
