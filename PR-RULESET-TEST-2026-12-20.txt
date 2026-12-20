@@ -1,0 +1,4 @@
+Temporary test file for verifying the Protect-main-and-stable GitHub Pull Request workflow.
+
+This file is intentionally harmless and does not change application code, website assets, APK configuration, or Cloudflare deployment settings.
+It must not be merged into main or stable.
