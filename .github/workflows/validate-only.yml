@@ -180,5 +180,56 @@ jobs:
       - name: Verifica sincronizarea asset-ului HTML
         run: cmp -s index.html app/src/main/assets/index.html
 
+      - name: Verifica Preview Cloudflare (fara publicare)
+        env:
+          PREVIEW_URL: https://automation-test-garantii-alerte-ultim.agerge2006.workers.dev
+        run: |
+          set -euo pipefail
+          for attempt in $(seq 1 18); do
+            if curl --fail --silent --show-error "$PREVIEW_URL/" -o "$RUNNER_TEMP/preview-index.html"; then
+              break
+            fi
+            if [ "$attempt" -eq 18 ]; then
+              echo "Preview-ul Cloudflare nu a raspuns cu succes."
+              exit 1
+            fi
+            sleep 10
+          done
+          curl --fail --silent --show-error "$PREVIEW_URL/sitemap.xml" -o "$RUNNER_TEMP/preview-sitemap.xml"
+          grep -qi "<html" "$RUNNER_TEMP/preview-index.html"
+          grep -qi "<title" "$RUNNER_TEMP/preview-index.html"
+          grep -qi "<urlset" "$RUNNER_TEMP/preview-sitemap.xml"
+          echo "Preview-ul Cloudflare a trecut verificarea HTTP si continut."
+
+      - name: Pregateste pachetul candidat si amprentele SHA-256
+        run: |
+          set -euo pipefail
+          APK="app/build/outputs/apk/debug/app-debug.apk"
+          test -s "$APK"
+          mkdir -p release-candidate
+          cp "$APK" release-candidate/app-debug.apk
+          cp dist/index.html release-candidate/index.html
+          cp dist/sitemap.xml release-candidate/sitemap.xml
+          {
+            echo "Commit: $GITHUB_SHA"
+            echo "Branch: $GITHUB_REF_NAME"
+            echo "Workflow run: $GITHUB_RUN_ID"
+            echo "APK versionCode: $GITHUB_RUN_NUMBER"
+            echo "Preview: https://automation-test-garantii-alerte-ultim.agerge2006.workers.dev"
+            echo "Status: VALIDATED CANDIDATE - NOT PUBLISHED"
+          } > release-candidate/BUILD-INFO.txt
+          cd release-candidate
+          sha256sum app-debug.apk index.html sitemap.xml > SHA256SUMS.txt
+          cd ..
+          test "$(find release-candidate -maxdepth 1 -type f | wc -l)" -eq 5
+
+      - name: Arhiveaza candidatul validat (fara publicare)
+        uses: actions/upload-artifact@v7
+        with:
+          name: Garantii-Alerte-Candidat-${{ github.run_number }}
+          path: release-candidate/
+          if-no-files-found: error
+          retention-days: 30
+
       - name: Finalizare - fara publicare
         run: echo "Toate validarile au trecut. Niciun APK si niciun site nu au fost publicate."
