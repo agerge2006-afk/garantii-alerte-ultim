@@ -131,6 +131,15 @@ jobs:
             fi
           done
 
+      - name: Seteaza automat versiunea Android
+        run: |
+          VERSION_CODE="${GITHUB_RUN_NUMBER}"
+          VERSION_NAME="1.1.${GITHUB_RUN_NUMBER}"
+          sed -i -E "s/versionCode[[:space:]]+[0-9]+/versionCode ${VERSION_CODE}/" app/build.gradle
+          sed -i -E "s/versionName[[:space:]]+"[^"]+"/versionName "${VERSION_NAME}"/" app/build.gradle
+          echo "Versiune APK: ${VERSION_NAME} (versionCode ${VERSION_CODE})"
+          grep -E "versionCode|versionName" app/build.gradle
+
       - name: Compileaza APK Debug
         run: |
           gradle assembleDebug --stacktrace
@@ -141,11 +150,11 @@ jobs:
           name: Garantii-Alerte-APK
           path: app/build/outputs/apk/debug/app-debug.apk
 
-      - name: Publica APK in Release v1.1.2
+      - name: Publica APK in Release cu versiune automata
         uses: softprops/action-gh-release@v3
         with:
-          tag_name: v1.1.2
-          name: "Garanții & Alerte v1.1.2"
+          tag_name: v1.1.${{ github.run_number }}
+          name: "Garanții & Alerte v1.1.${{ github.run_number }}"
           files: app/build/outputs/apk/debug/app-debug.apk
           make_latest: true
         env:
