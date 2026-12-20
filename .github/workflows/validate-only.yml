@@ -155,7 +155,7 @@ jobs:
           test -s "$APK"
           APKSIGNER="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -n 1)/apksigner"
           "$APKSIGNER" verify --print-certs "$APK" | tee "$RUNNER_TEMP/apk-certificate.txt"
-          EXPECTED="18:66:A1:EE:B8:17:19:CD:98:42:6F:46:04:53:24:CC:19:54:1C:BA:71:C1:8E:5C:F6:41:CE:5F:94:5D:12:EC"
+          EXPECTED="1866a1eeb81719cd98426f46045324cc19541cba71c18e5cf641ce5f945d12ec"
           grep -Fqi "$EXPECTED" "$RUNNER_TEMP/apk-certificate.txt"
           echo "APK valid si semnat cu certificatul permanent asteptat."
 
