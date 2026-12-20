@@ -44,7 +44,7 @@ jobs:
           cd site-backup
           sha256sum index.html sitemap.xml > SHA256SUMS.txt
           sha256sum --check SHA256SUMS.txt
-          test "$(find . -maxdepth 1 -type f | wc -l)" -eq 3
+          test "$(find . -maxdepth 1 -type f | wc -l)" -eq 4
           cd ..
           echo "Backup created and SHA-256 verified."
           cat site-backup/BACKUP-INFO.txt
