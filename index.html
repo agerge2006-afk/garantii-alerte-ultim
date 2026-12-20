@@ -1615,89 +1615,28 @@
   </section>
 
   <script>
+    // Preview izolat: interfața Admin este vizibilă, dar autentificarea și
+    // orice comunicare cu Admin API sunt dezactivate în acest mediu.
     (() => {
-      const ADMIN_API_URL = "https://garantii-admin-api.agerge2006.workers.dev";
       const form = document.getElementById("admin-login-form");
       const passwordInput = document.getElementById("admin-password");
       const loginButton = document.getElementById("admin-login-button");
-      const logoutButton = document.getElementById("admin-logout-button");
       const authenticatedPanel = document.getElementById("admin-authenticated");
       const message = document.getElementById("admin-auth-message");
 
-      function showAuthenticated(authenticated) {
-        form.classList.toggle("hidden", authenticated);
-        authenticatedPanel.classList.toggle("hidden", !authenticated);
-        if (!authenticated) passwordInput.value = "";
+      if (form) {
+        form.setAttribute("aria-disabled", "true");
+        form.querySelectorAll("input, button").forEach((control) => {
+          control.disabled = true;
+        });
       }
-
-      async function checkAdminSession() {
-        try {
-          const response = await fetch(ADMIN_API_URL + "/admin/status", {
-            method: "GET",
-            credentials: "include",
-            cache: "no-store"
-          });
-          const data = await response.json();
-          const authenticated = response.ok && data.status === "authenticated";
-          showAuthenticated(authenticated);
-          message.textContent = authenticated ? "Ești autentificat ca administrator." : "";
-        } catch {
-          showAuthenticated(false);
-          message.textContent = "Nu s-a putut verifica sesiunea. Verifică conexiunea.";
-        }
+      if (passwordInput) passwordInput.value = "";
+      if (loginButton) loginButton.disabled = true;
+      if (authenticatedPanel) authenticatedPanel.classList.add("hidden");
+      if (message) {
+        message.textContent =
+          "Preview izolat: interfața Admin este afișată fără conectare la API. Autentificarea este dezactivată în acest mediu.";
       }
-
-      form.addEventListener("submit", async (event) => {
-        event.preventDefault();
-        const password = passwordInput.value;
-        if (password.length !== 13 || !/[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>/?]/.test(password)) {
-          message.textContent = "Parola trebuie să aibă exact 13 caractere și cel puțin un simbol special.";
-          return;
-        }
-
-        loginButton.disabled = true;
-        loginButton.textContent = "Se verifică...";
-        message.textContent = "";
-        try {
-          const response = await fetch(ADMIN_API_URL + "/admin/login", {
-            method: "POST",
-            credentials: "include",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ password })
-          });
-          const data = await response.json();
-          if (!response.ok || data.status !== "authenticated") {
-            throw new Error(data.error || "Autentificare eșuată.");
-          }
-          showAuthenticated(true);
-          message.textContent = "Autentificare reușită. Sesiunea expiră după 8 ore.";
-        } catch (error) {
-          showAuthenticated(false);
-          message.textContent = error.message || "Nu s-a putut realiza autentificarea.";
-        } finally {
-          loginButton.disabled = false;
-          loginButton.textContent = "Autentificare";
-        }
-      });
-
-      logoutButton.addEventListener("click", async () => {
-        logoutButton.disabled = true;
-        try {
-          const response = await fetch(ADMIN_API_URL + "/admin/logout", {
-            method: "POST",
-            credentials: "include"
-          });
-          if (!response.ok) throw new Error("Deconectarea nu a reușit.");
-          showAuthenticated(false);
-          message.textContent = "Ai fost deconectat.";
-        } catch (error) {
-          message.textContent = error.message || "Eroare la deconectare.";
-        } finally {
-          logoutButton.disabled = false;
-        }
-      });
-
-      checkAdminSession();
     })();
   </script>
 
