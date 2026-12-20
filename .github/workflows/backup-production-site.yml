@@ -1,0 +1,58 @@
+name: Backup production site - no publishing
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout automation-test workflow
+        uses: actions/checkout@v5
+
+      - name: Checkout exact stable production source
+        uses: actions/checkout@v5
+        with:
+          ref: stable
+          path: production-source
+          fetch-depth: 1
+
+      - name: Create and verify production site backup
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p site-backup
+          test -s production-source/index.html
+          test -s production-source/sitemap.xml
+          cp production-source/index.html site-backup/index.html
+          cp production-source/sitemap.xml site-backup/sitemap.xml
+          {
+            echo "Backup type: STATIC SITE SOURCE"
+            echo "Source branch: stable"
+            echo "Source commit: $(git -C production-source rev-parse HEAD)"
+            echo "Workflow commit: $GITHUB_SHA"
+            echo "Workflow run: $GITHUB_RUN_ID"
+            echo "Created UTC: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+            echo "Production Worker: garantii-alerte-ultim"
+            echo "Production Worker URL: https://garantii-alerte-ultim.agerge2006.workers.dev"
+            echo "Scope: index.html and sitemap.xml only; no APK and no secrets"
+          } > site-backup/BACKUP-INFO.txt
+          cd site-backup
+          sha256sum index.html sitemap.xml > SHA256SUMS.txt
+          sha256sum --check SHA256SUMS.txt
+          test "$(find . -maxdepth 1 -type f | wc -l)" -eq 3
+          cd ..
+          echo "Backup created and SHA-256 verified."
+          cat site-backup/BACKUP-INFO.txt
+          cat site-backup/SHA256SUMS.txt
+
+      - name: Archive verified production site backup
+        uses: actions/upload-artifact@v7
+        with:
+          name: Garantii-Alerte-Production-Site-Backup-${{ github.run_number }}
+          path: site-backup/
+          if-no-files-found: error
+          retention-days: 90
