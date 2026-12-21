@@ -1607,6 +1607,33 @@
                 </div>
               </div>
             </section>
+            <section id="pro-license-admin" class="border-t border-borderdark pt-6 space-y-5">
+              <div class="flex flex-wrap items-center justify-between gap-3">
+                <div><h3 class="text-xl font-extrabold text-white">Administrare licențe PRO — D1</h3><p class="mt-1 text-sm text-slate-400">Licențele emise aici sunt înregistrate în baza de date Preview.</p></div>
+                <button id="pro-refresh-button" type="button" class="rounded-xl border border-slate-700 bg-slate-800 px-4 py-2 text-sm font-semibold text-white">Reîmprospătează</button>
+              </div>
+              <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                <div class="rounded-xl border border-slate-700 bg-slate-900 p-3"><div class="text-xs text-slate-400">Emise</div><div id="pro-count-issued" class="mt-1 text-2xl font-bold text-white">—</div></div>
+                <div class="rounded-xl border border-slate-700 bg-slate-900 p-3"><div class="text-xs text-slate-400">Active</div><div id="pro-count-active" class="mt-1 text-2xl font-bold text-emerald-400">—</div></div>
+                <div class="rounded-xl border border-slate-700 bg-slate-900 p-3"><div class="text-xs text-slate-400">Revocate</div><div id="pro-count-revoked" class="mt-1 text-2xl font-bold text-rose-400">—</div></div>
+                <div class="rounded-xl border border-slate-700 bg-slate-900 p-3"><div class="text-xs text-slate-400">Evenimente</div><div id="pro-event-count" class="mt-1 text-2xl font-bold text-amberacc">—</div></div>
+              </div>
+              <form id="pro-issue-form" class="rounded-2xl border border-slate-700 bg-slate-900 p-4 space-y-3">
+                <h4 class="font-bold text-white">Emite o licență PRO nouă</h4>
+                <label class="block text-sm text-slate-300" for="pro-expires-at">Data expirării (opțional)</label>
+                <input id="pro-expires-at" type="date" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2.5 text-white" />
+                <label class="block text-sm text-slate-300" for="pro-license-note">Notă administrativă (opțional)</label>
+                <input id="pro-license-note" type="text" maxlength="500" placeholder="Ex.: comandă / client / observație" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2.5 text-white placeholder-slate-500" />
+                <button id="pro-issue-button" type="submit" class="w-full rounded-xl bg-amberacc px-4 py-3 font-bold text-slate-950">Generează și salvează licența</button>
+                <div id="pro-issued-code" class="hidden rounded-xl border border-emerald-500/40 bg-emerald-500/10 p-3 space-y-2">
+                  <p class="text-sm font-semibold text-emerald-300">Cod emis. Copiază-l acum — nu va mai fi afișat integral.</p>
+                  <div class="flex flex-wrap items-center gap-2"><code id="pro-issued-code-value" class="break-all text-lg font-bold tracking-wider text-white"></code><button id="pro-copy-code" type="button" class="rounded-lg border border-emerald-500/40 px-3 py-1.5 text-sm text-emerald-200">Copiază codul</button></div>
+                </div>
+              </form>
+              <div class="space-y-3"><h4 class="font-bold text-white">Licențe înregistrate</h4><div id="pro-license-list" class="space-y-2"><p class="text-sm text-slate-400">Se încarcă licențele…</p></div></div>
+              <div class="space-y-3"><h4 class="font-bold text-white">Jurnal tehnic</h4><div id="pro-event-list" class="space-y-2"><p class="text-sm text-slate-400">Se încarcă evenimentele…</p></div></div>
+              <p id="pro-admin-message" role="status" aria-live="polite" class="text-sm text-slate-400"></p>
+            </section>
           </div>
           <p id="admin-auth-message" role="status" aria-live="polite" class="text-sm text-slate-400"></p>
         </div>
@@ -1615,28 +1642,109 @@
   </section>
 
   <script>
-    // Preview izolat: interfața Admin este vizibilă, dar autentificarea și
-    // orice comunicare cu Admin API sunt dezactivate în acest mediu.
     (() => {
-      const form = document.getElementById("admin-login-form");
-      const passwordInput = document.getElementById("admin-password");
-      const loginButton = document.getElementById("admin-login-button");
-      const authenticatedPanel = document.getElementById("admin-authenticated");
-      const message = document.getElementById("admin-auth-message");
+      const API = "https://admin-api-preview-test.agerge2006.workers.dev";
+      const $ = id => document.getElementById(id);
+      const form = $("admin-login-form"), password = $("admin-password");
+      const loginButton = $("admin-login-button"), logoutButton = $("admin-logout-button");
+      const panel = $("admin-authenticated"), authMessage = $("admin-auth-message");
+      const licenseList = $("pro-license-list"), eventList = $("pro-event-list");
+      let issuedCode = "";
 
-      if (form) {
-        form.setAttribute("aria-disabled", "true");
-        form.querySelectorAll("input, button").forEach((control) => {
-          control.disabled = true;
-        });
+      function showAuth(ok) {
+        form.classList.toggle("hidden", ok);
+        panel.classList.toggle("hidden", !ok);
+        if (!ok) password.value = "";
       }
-      if (passwordInput) passwordInput.value = "";
-      if (loginButton) loginButton.disabled = true;
-      if (authenticatedPanel) authenticatedPanel.classList.add("hidden");
-      if (message) {
-        message.textContent =
-          "Preview izolat: interfața Admin este afișată fără conectare la API. Autentificarea este dezactivată în acest mediu.";
+      function esc(value) {
+        return String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
       }
+      async function api(path, options = {}) {
+        const response = await fetch(API + path, { credentials: "include", cache: "no-store", ...options,
+          headers: { ...(options.headers || {}) } });
+        let data = {};
+        try { data = await response.json(); } catch {}
+        if (!response.ok) throw new Error(data.error || "Cererea către Admin API a eșuat.");
+        return data;
+      }
+      async function loadDashboard() {
+        const d = await api("/admin/dashboard");
+        const counts = Object.fromEntries((d.licenseCounts || []).map(x => [x.status, x.total]));
+        $("pro-count-issued").textContent = counts.issued || 0;
+        $("pro-count-active").textContent = counts.active || 0;
+        $("pro-count-revoked").textContent = counts.revoked || 0;
+        $("pro-event-count").textContent = d.eventCount || 0;
+      }
+      async function loadLicenses() {
+        const d = await api("/admin/pro/licenses"), items = d.licenses || [];
+        licenseList.innerHTML = items.length ? items.map(x =>
+          '<article class="rounded-xl border border-slate-700 bg-slate-900 p-3 flex flex-wrap items-center justify-between gap-3"><div class="min-w-0"><div class="font-mono font-bold text-white">' + esc(x.code_hint) + '</div><div class="mt-1 text-xs text-slate-400">Status: ' + esc(x.status) + ' · Creat: ' + esc(x.created_at || "—") + (x.expires_at ? ' · Expiră: ' + esc(x.expires_at) : '') + '</div>' + (x.note ? '<div class="mt-1 text-xs text-slate-300">' + esc(x.note) + '</div>' : '') + '</div>' + ((x.status === "issued" || x.status === "active") ? '<button type="button" data-revoke-id="' + esc(x.id) + '" class="rounded-lg border border-rose-500/40 px-3 py-2 text-xs font-semibold text-rose-300">Revocă</button>' : '') + '</article>'
+        ).join("") : '<p class="text-sm text-slate-400">Nu există încă licențe în D1.</p>';
+      }
+      async function loadEvents() {
+        const d = await api("/admin/pro/events"), items = d.events || [];
+        eventList.innerHTML = items.length ? items.map(x =>
+          '<div class="rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-xs"><div class="font-semibold text-slate-200">' + esc(x.event_type) + ' · ' + esc(x.code_hint || "licență indisponibilă") + '</div><div class="mt-1 text-slate-400">' + esc(x.event_at) + ' · ' + esc(x.actor) + '</div></div>'
+        ).join("") : '<p class="text-sm text-slate-400">Nu există evenimente înregistrate.</p>';
+      }
+      async function refresh() {
+        $("pro-admin-message").textContent = "Se actualizează datele din D1…";
+        try { await Promise.all([loadDashboard(), loadLicenses(), loadEvents()]); $("pro-admin-message").textContent = "Datele din D1 au fost actualizate."; }
+        catch (e) { $("pro-admin-message").textContent = e.message; }
+      }
+      async function checkSession() {
+        try {
+          const d = await api("/admin/status");
+          showAuth(d.status === "authenticated");
+          authMessage.textContent = d.status === "authenticated" ? "Ești autentificat ca administrator." : "";
+          if (d.status === "authenticated") await refresh();
+        } catch { showAuth(false); authMessage.textContent = "Nu există o sesiune activă. Autentifică-te pentru acces."; }
+      }
+      form.addEventListener("submit", async e => {
+        e.preventDefault();
+        if (password.value.length !== 13 || !/[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>/?]/.test(password.value)) {
+          authMessage.textContent = "Parola trebuie să aibă exact 13 caractere și cel puțin un simbol special."; return;
+        }
+        loginButton.disabled = true; loginButton.textContent = "Se verifică…";
+        try {
+          const d = await api("/admin/login", { method: "POST", headers: {"Content-Type":"application/json"}, body: JSON.stringify({password:password.value}) });
+          showAuth(!!d.authenticated); authMessage.textContent = "Autentificare reușită. Sesiunea expiră după 8 ore."; await refresh();
+        } catch (e) { showAuth(false); authMessage.textContent = e.message; }
+        finally { loginButton.disabled = false; loginButton.textContent = "Autentificare"; }
+      });
+      logoutButton.addEventListener("click", async () => {
+        logoutButton.disabled = true;
+        try { await api("/admin/logout", {method:"POST"}); showAuth(false); authMessage.textContent = "Ai fost deconectat."; }
+        catch (e) { authMessage.textContent = e.message; }
+        finally { logoutButton.disabled = false; }
+      });
+      $("pro-issue-form").addEventListener("submit", async e => {
+        e.preventDefault(); const button = $("pro-issue-button");
+        button.disabled = true; button.textContent = "Se salvează în D1…";
+        $("pro-issued-code").classList.add("hidden");
+        try {
+          const date = $("pro-expires-at").value, payload = {note:$("pro-license-note").value.trim()};
+          if (date) payload.expiresAt = new Date(date + "T23:59:59").toISOString();
+          const d = await api("/admin/pro/licenses", {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
+          issuedCode = d.license.code; $("pro-issued-code-value").textContent = issuedCode; $("pro-issued-code").classList.remove("hidden");
+          e.target.reset(); $("pro-admin-message").textContent = "Licența a fost salvată. Codul complet este afișat o singură dată."; await refresh();
+        } catch (err) { $("pro-admin-message").textContent = err.message; }
+        finally { button.disabled = false; button.textContent = "Generează și salvează licența"; }
+      });
+      $("pro-copy-code").addEventListener("click", async () => {
+        if (!issuedCode) return;
+        try { await navigator.clipboard.writeText(issuedCode); $("pro-admin-message").textContent = "Codul a fost copiat."; }
+        catch { $("pro-admin-message").textContent = "Copiere automată indisponibilă. Selectează codul și copiază-l manual."; }
+      });
+      $("pro-refresh-button").addEventListener("click", refresh);
+      licenseList.addEventListener("click", async e => {
+        const button = e.target.closest("[data-revoke-id]"); if (!button) return;
+        if (!confirm("Confirmi revocarea acestei licențe PRO?")) return;
+        button.disabled = true;
+        try { await api("/admin/pro/licenses/" + encodeURIComponent(button.dataset.revokeId) + "/revoke", {method:"POST"}); $("pro-admin-message").textContent = "Licența a fost revocată."; await refresh(); }
+        catch (err) { $("pro-admin-message").textContent = err.message; button.disabled = false; }
+      });
+      checkSession();
     })();
   </script>
 
