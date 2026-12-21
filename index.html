@@ -1609,7 +1609,7 @@
             </section>
             <section id="pro-license-admin" class="border-t border-borderdark pt-6 space-y-5">
               <div class="flex flex-wrap items-center justify-between gap-3">
-                <div><h3 class="text-xl font-extrabold text-white">Administrare licențe PRO — D1</h3><p class="mt-1 text-sm text-slate-400">Licențele emise aici sunt înregistrate în baza de date Preview.</p></div>
+                <div><h3 class="text-xl font-extrabold text-white">Administrare licențe PRO — D1</h3><p class="mt-1 text-sm text-slate-400">Licențele sunt înregistrate în D1 Preview; poți reseta asocierea cu telefonul.</p></div>
                 <button id="pro-refresh-button" type="button" class="rounded-xl border border-slate-700 bg-slate-800 px-4 py-2 text-sm font-semibold text-white">Reîmprospătează</button>
               </div>
               <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
@@ -1678,7 +1678,7 @@
       async function loadLicenses() {
         const d = await api("/admin/pro/licenses"), items = d.licenses || [];
         licenseList.innerHTML = items.length ? items.map(x =>
-          '<article class="rounded-xl border border-slate-700 bg-slate-900 p-3 flex flex-wrap items-center justify-between gap-3"><div class="min-w-0"><div class="font-mono font-bold text-white">' + esc(x.code_hint) + '</div><div class="mt-1 text-xs text-slate-400">Status: ' + esc(x.status) + ' · Creat: ' + esc(x.created_at || "—") + (x.expires_at ? ' · Expiră: ' + esc(x.expires_at) : '') + '</div>' + (x.note ? '<div class="mt-1 text-xs text-slate-300">' + esc(x.note) + '</div>' : '') + '</div>' + ((x.status === "issued" || x.status === "active") ? '<button type="button" data-revoke-id="' + esc(x.id) + '" class="rounded-lg border border-rose-500/40 px-3 py-2 text-xs font-semibold text-rose-300">Revocă</button>' : '') + '</article>'
+          '<article class="rounded-xl border border-slate-700 bg-slate-900 p-3 flex flex-wrap items-center justify-between gap-3"><div class="min-w-0"><div class="font-mono font-bold text-white">' + esc(x.code_hint) + '</div><div class="mt-1 text-xs text-slate-400">Status: ' + esc(x.status) + ' · Creat: ' + esc(x.created_at || "—") + (x.expires_at ? ' · Expiră: ' + esc(x.expires_at) : '') + (x.device_bound ? ' · Telefon asociat' : '') + '</div>' + (x.note ? '<div class="mt-1 text-xs text-slate-300">' + esc(x.note) + '</div>' : '') + '</div><div class="flex flex-wrap gap-2">' + ((x.status === "active" && x.device_bound) ? '<button type="button" data-reset-device-id="' + esc(x.id) + '" class="rounded-lg border border-amber-500/40 px-3 py-2 text-xs font-semibold text-amber-200">Resetează telefonul</button>' : '') + ((x.status === "issued" || x.status === "active") ? '<button type="button" data-revoke-id="' + esc(x.id) + '" class="rounded-lg border border-rose-500/40 px-3 py-2 text-xs font-semibold text-rose-300">Revocă</button>' : '') + '</div></article>'
         ).join("") : '<p class="text-sm text-slate-400">Nu există încă licențe în D1.</p>';
       }
       async function loadEvents() {
@@ -1738,6 +1738,17 @@
       });
       $("pro-refresh-button").addEventListener("click", refresh);
       licenseList.addEventListener("click", async e => {
+        const resetButton = e.target.closest("[data-reset-device-id]");
+        if (resetButton) {
+          if (!confirm("Resetezi asocierea acestei licențe cu telefonul actual? După resetare, licența va putea fi activată pe alt telefon.")) return;
+          resetButton.disabled = true;
+          try {
+            await api("/admin/pro/licenses/" + encodeURIComponent(resetButton.dataset.resetDeviceId) + "/reset-device", {method:"POST"});
+            $("pro-admin-message").textContent = "Asocierea cu telefonul a fost resetată. Licența poate fi activată pe alt dispozitiv.";
+            await refresh();
+          } catch (err) { $("pro-admin-message").textContent = err.message; resetButton.disabled = false; }
+          return;
+        }
         const button = e.target.closest("[data-revoke-id]"); if (!button) return;
         if (!confirm("Confirmi revocarea acestei licențe PRO?")) return;
         button.disabled = true;
