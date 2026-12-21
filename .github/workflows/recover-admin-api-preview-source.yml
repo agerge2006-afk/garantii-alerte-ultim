@@ -29,7 +29,7 @@ jobs:
             --header "Authorization: Bearer ${CF_API_TOKEN}" \
             --header "Accept: */*" \
             --dump-header worker-response-headers.txt \
-            "https://api.cloudflare.com/client/v4/accounts/${CF_ACCOUNT_ID}/workers/scripts/admin-api-preview-test" \
+            "https://api.cloudflare.com/client/v4/accounts/${CF_ACCOUNT_ID}/workers/scripts/admin-api-preview-test/content/v2" \
             --output admin-api-preview-test-source.multipart
           test -s admin-api-preview-test-source.multipart
           echo "Worker source response downloaded. No deployment or Worker changes were made."
