@@ -104,81 +104,112 @@ async function stripeRequest(env, path, init = {}) {
   return data;
 }
 
-async function createCheckout(request, env) {
+
+async function createPaymentLink(request, env) {
   const body = await request.json().catch(() => ({}));
-  const { ref, returnUrl } = body;
-  if (!validRef(ref) || !validReturnUrl(returnUrl)) return json(request, { error: "Date de plată invalide." }, 400);
-
-  const existing = await env.PRO_DB.prepare(
-    "SELECT stripe_session_id FROM pro_payment_orders WHERE ref = ?"
-  ).bind(ref).first();
-
-  if (existing?.stripe_session_id) {
-    try {
-      const session = await stripeRequest(env, `/checkout/sessions/${encodeURIComponent(existing.stripe_session_id)}`);
-      if (session.status === "open" && session.url) return json(request, { url: session.url });
-      if (session.payment_status === "paid") return json(request, { paid: true });
-    } catch {}
+  const { ref } = body;
+  if (!validRef(ref)) return json(request, { error: "Referință de plată invalidă." }, 400);
+  if (!env.STRIPE_PAYMENT_LINK_ID) {
+    return json(request, { error: "STRIPE_PAYMENT_LINK_ID nu este configurat." }, 503);
   }
-
-  const success = new URL(returnUrl);
-  success.searchParams.set("paid_ref", ref);
-  const cancel = new URL(returnUrl);
-  cancel.searchParams.set("payment_cancelled", "1");
-
-  const form = new URLSearchParams();
-  form.set("mode", "payment");
-  form.set("success_url", success.toString());
-  form.set("cancel_url", cancel.toString());
-  form.set("client_reference_id", ref);
-  form.set("line_items[0][price_data][currency]", PAYMENT_CURRENCY);
-  form.set("line_items[0][price_data][unit_amount]", String(PAYMENT_AMOUNT));
-  form.set("line_items[0][price_data][product_data][name]", "Garanții & Alerte PRO");
-  form.set("line_items[0][price_data][product_data][description]", "Licență PRO — plată unică");
-  form.set("line_items[0][quantity]", "1");
-  form.set("metadata[pro_ref]", ref);
-
-  const session = await stripeRequest(env, "/checkout/sessions", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/x-www-form-urlencoded",
-      "Idempotency-Key": `pro-${ref}-${Date.now()}`
-    },
-    body: form.toString()
-  });
 
   await env.PRO_DB.prepare(
-    `INSERT INTO pro_payment_orders (ref, stripe_session_id, created_at)
-     VALUES (?, ?, strftime('%Y-%m-%dT%H:%M:%fZ','now'))
-     ON CONFLICT(ref) DO UPDATE SET stripe_session_id=excluded.stripe_session_id`
-  ).bind(ref, session.id).run();
+    `INSERT INTO pro_payment_orders (ref, created_at)
+     VALUES (?, strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+     ON CONFLICT(ref) DO NOTHING`
+  ).bind(ref).run();
 
-  return json(request, { url: session.url });
+  const order = await env.PRO_DB.prepare(
+    "SELECT ref, license_id, stripe_session_id FROM pro_payment_orders WHERE ref = ?"
+  ).bind(ref).first();
+  if (!order) return json(request, { error: "Comanda nu a putut fi inițiată." }, 500);
+  if (order.license_id) return json(request, { paid: true });
+  if (order.stripe_session_id) {
+    return json(request, { error: "Această referință este deja asociată unei plăți." }, 409);
+  }
+
+  const paymentUrl = new URL(env.STRIPE_PAYMENT_LINK_URL || "");
+  if (paymentUrl.protocol !== "https:" || paymentUrl.hostname !== "buy.stripe.com") {
+    return json(request, { error: "STRIPE_PAYMENT_LINK_URL nu este configurat corect." }, 503);
+  }
+  paymentUrl.searchParams.set("client_reference_id", ref);
+  return json(request, { url: paymentUrl.toString() });
 }
 
-async function checkPaidRef(request, env, ref) {
-  if (!validRef(ref)) return json(request, { error: "Referință invalidă." }, 400);
-  const order = await env.PRO_DB.prepare(
-    "SELECT ref, stripe_session_id, license_id, encrypted_code FROM pro_payment_orders WHERE ref = ?"
-  ).bind(ref).first();
-  if (!order?.stripe_session_id) return json(request, { active: false, reason: "payment_not_found" }, 404);
+function constantTimeEqual(a, b) {
+  if (a.length !== b.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) diff |= a[i] ^ b[i];
+  return diff === 0;
+}
 
-  const session = await stripeRequest(env, `/checkout/sessions/${encodeURIComponent(order.stripe_session_id)}`);
-  if (session.payment_status !== "paid" ||
+async function verifyStripeSignature(rawBody, signatureHeader, secret) {
+  if (!secret || !signatureHeader) return false;
+  const parts = signatureHeader.split(",").map(part => part.trim());
+  const timestampPart = parts.find(part => part.startsWith("t="));
+  const signatures = parts.filter(part => part.startsWith("v1=")).map(part => part.slice(3));
+  if (!timestampPart || !signatures.length) return false;
+  const timestamp = Number(timestampPart.slice(2));
+  if (!Number.isInteger(timestamp) || Math.abs(Math.floor(Date.now() / 1000) - timestamp) > 300) return false;
+
+  const key = await crypto.subtle.importKey(
+    "raw", new TextEncoder().encode(secret),
+    { name: "HMAC", hash: "SHA-256" }, false, ["sign"]
+  );
+  const signedPayload = new TextEncoder().encode(`${timestamp}.${rawBody}`);
+  const expected = new Uint8Array(await crypto.subtle.sign("HMAC", key, signedPayload));
+  const expectedHex = [...expected].map(byte => byte.toString(16).padStart(2, "0")).join("");
+  return signatures.some(value => {
+    if (!/^[0-9a-f]{64}$/i.test(value)) return false;
+    const supplied = new Uint8Array(value.match(/.{2}/g).map(byte => parseInt(byte, 16)));
+    return constantTimeEqual(expected, supplied);
+  });
+}
+
+async function handleStripeWebhook(request, env) {
+  const rawBody = await request.text();
+  const valid = await verifyStripeSignature(
+    rawBody, request.headers.get("Stripe-Signature"), env.STRIPE_WEBHOOK_SECRET
+  );
+  if (!valid) return json(request, { error: "Semnătură Stripe invalidă." }, 400);
+
+  let event;
+  try { event = JSON.parse(rawBody); }
+  catch { return json(request, { error: "Eveniment Stripe invalid." }, 400); }
+
+  const supported = new Set([
+    "checkout.session.completed",
+    "checkout.session.async_payment_succeeded"
+  ]);
+  if (!supported.has(event.type)) return json(request, { received: true, ignored: true });
+
+  const session = event.data?.object;
+  if (!session || session.object !== "checkout.session" ||
+      session.mode !== "payment" ||
       session.status !== "complete" ||
+      session.payment_status !== "paid" ||
       session.amount_total !== PAYMENT_AMOUNT ||
-      String(session.currency).toLowerCase() !== PAYMENT_CURRENCY ||
-      session.client_reference_id !== ref ||
-      session.metadata?.pro_ref !== ref) {
-    return json(request, { active: false, reason: "payment_not_confirmed" });
+      String(session.currency || "").toLowerCase() !== PAYMENT_CURRENCY ||
+      !env.STRIPE_PAYMENT_LINK_ID ||
+      session.payment_link !== env.STRIPE_PAYMENT_LINK_ID ||
+      !validRef(session.client_reference_id)) {
+    return json(request, { received: true, ignored: true });
   }
 
-  if (order.license_id && order.encrypted_code) {
-    const code = await decryptCode(order.encrypted_code, env.PRO_LICENSE_SECRET);
-    return json(request, { active: true, code });
+  if (!env.PRO_LICENSE_SECRET) {
+    return json(request, { error: "PRO_LICENSE_SECRET nu este configurat." }, 503);
   }
 
-  if (!env.PRO_LICENSE_SECRET) return json(request, { error: "PRO_LICENSE_SECRET nu este configurat." }, 503);
+  const ref = session.client_reference_id;
+  const order = await env.PRO_DB.prepare(
+    "SELECT ref, stripe_session_id, license_id FROM pro_payment_orders WHERE ref = ?"
+  ).bind(ref).first();
+  if (!order) return json(request, { received: true, ignored: true });
+  if (order.license_id) return json(request, { received: true, duplicate: true });
+  if (order.stripe_session_id && order.stripe_session_id !== session.id) {
+    return json(request, { error: "Referința este deja asociată altei sesiuni." }, 409);
+  }
+
   const code = generateProCode();
   const id = crypto.randomUUID();
   const codeHash = await sha256(code);
@@ -187,33 +218,65 @@ async function checkPaidRef(request, env, ref) {
 
   await env.PRO_DB.batch([
     env.PRO_DB.prepare(
+      `INSERT OR IGNORE INTO pro_stripe_events (event_id, event_type)
+       VALUES (?, ?)`
+    ).bind(event.id, event.type),
+    env.PRO_DB.prepare(
       `INSERT INTO pro_licenses (id, code_hash, code_hint, status, note)
        SELECT ?, ?, ?, 'issued', 'Emis automat după confirmarea plății Stripe'
        WHERE EXISTS (
-         SELECT 1 FROM pro_payment_orders WHERE ref = ? AND license_id IS NULL
+         SELECT 1 FROM pro_stripe_events
+         WHERE event_id = ? AND processed_at IS NULL
+       )
+       AND EXISTS (
+         SELECT 1 FROM pro_payment_orders
+         WHERE ref = ? AND license_id IS NULL
+           AND (stripe_session_id IS NULL OR stripe_session_id = ?)
        )`
-    ).bind(id, codeHash, hint, ref),
+    ).bind(id, codeHash, hint, event.id, ref, session.id),
     env.PRO_DB.prepare(
       `UPDATE pro_payment_orders
-       SET license_id = ?, encrypted_code = ?, paid_at = strftime('%Y-%m-%dT%H:%M:%fZ','now')
-       WHERE ref = ? AND license_id IS NULL`
-    ).bind(id, encryptedCode, ref),
+       SET stripe_session_id = ?, license_id = ?, encrypted_code = ?,
+           paid_at = strftime('%Y-%m-%dT%H:%M:%fZ','now')
+       WHERE ref = ? AND license_id IS NULL
+         AND (stripe_session_id IS NULL OR stripe_session_id = ?)
+         AND EXISTS (SELECT 1 FROM pro_licenses WHERE id = ?)`
+    ).bind(session.id, id, encryptedCode, ref, session.id, id),
     env.PRO_DB.prepare(
       `INSERT INTO pro_license_events (license_id, event_type, actor, details)
-       SELECT ?, 'issued', 'stripe', 'Plată Stripe confirmată; 19,99 RON'
+       SELECT ?, 'issued', 'stripe', 'Plată Payment Link confirmată; 19,99 RON'
        WHERE EXISTS (
-         SELECT 1 FROM pro_payment_orders WHERE ref = ? AND license_id = ?
+         SELECT 1 FROM pro_payment_orders
+         WHERE ref = ? AND license_id = ? AND stripe_session_id = ?
        )`
-    ).bind(id, ref, id)
+    ).bind(id, ref, id, session.id),
+    env.PRO_DB.prepare(
+      `UPDATE pro_stripe_events
+       SET processed_at = strftime('%Y-%m-%dT%H:%M:%fZ','now')
+       WHERE event_id = ? AND processed_at IS NULL`
+    ).bind(event.id)
   ]);
 
   const saved = await env.PRO_DB.prepare(
-    "SELECT encrypted_code FROM pro_payment_orders WHERE ref = ?"
+    "SELECT license_id FROM pro_payment_orders WHERE ref = ?"
   ).bind(ref).first();
-  const finalCode = await decryptCode(saved.encrypted_code, env.PRO_LICENSE_SECRET);
-  return json(request, { active: true, code: finalCode });
+  return json(request, { received: true, fulfilled: Boolean(saved?.license_id) });
 }
 
+async function checkPaidRef(request, env, ref) {
+  if (!validRef(ref)) return json(request, { error: "Referință invalidă." }, 400);
+  const order = await env.PRO_DB.prepare(
+    "SELECT license_id, encrypted_code FROM pro_payment_orders WHERE ref = ?"
+  ).bind(ref).first();
+  if (!order?.license_id || !order.encrypted_code) {
+    return json(request, { active: false, reason: "payment_pending" });
+  }
+  if (!env.PRO_LICENSE_SECRET) {
+    return json(request, { error: "PRO_LICENSE_SECRET nu este configurat." }, 503);
+  }
+  const code = await decryptCode(order.encrypted_code, env.PRO_LICENSE_SECRET);
+  return json(request, { active: true, code });
+}
 
 function validProCode(code) {
   const match = /^PRO-([A-Z0-9]{4})-([A-Z0-9]{4})$/.exec(String(code || "").trim().toUpperCase());
@@ -350,8 +413,11 @@ export default {
       if (request.method === "GET" && url.pathname === "/") {
         return json(request, { service: "Garanții & Alerte PRO Worker Preview", status: "online", environment: "preview" });
       }
-      if (request.method === "POST" && url.pathname === "/create-checkout") {
-        return await createCheckout(request, env);
+      if (request.method === "POST" && url.pathname === "/create-payment-link") {
+        return await createPaymentLink(request, env);
+      }
+      if (request.method === "POST" && url.pathname === "/stripe/webhook") {
+        return await handleStripeWebhook(request, env);
       }
       if (request.method === "GET" && url.pathname === "/check-pro") {
         return await checkPaidRef(request, env, url.searchParams.get("ref"));
