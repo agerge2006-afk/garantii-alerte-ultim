@@ -27,3 +27,9 @@ test("all inline JavaScript blocks parse", () => {
     new vm.Script(match[2], { filename: "inline-script-" + index + ".js" });
   });
 });
+
+test("license list exposes administrator device reset control", () => {
+  assert.ok(html.includes("data-reset-device-id"));
+  assert.ok(html.includes("/reset-device"));
+  assert.ok(html.includes("Resetează telefonul"));
+});
