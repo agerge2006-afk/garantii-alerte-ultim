@@ -214,6 +214,130 @@ async function checkPaidRef(request, env, ref) {
   return json(request, { active: true, code: finalCode });
 }
 
+
+function validProCode(code) {
+  const match = /^PRO-([A-Z0-9]{4})-([A-Z0-9]{4})$/.exec(String(code || "").trim().toUpperCase());
+  if (!match) return false;
+  const chars = match[1] + match[2];
+  return [...chars].every(ch => CODE_CHARS.includes(ch)) &&
+    [...chars].reduce((sum, ch) => sum + ch.charCodeAt(0), 0) % 7 === 0;
+}
+
+function base64url(bytes) {
+  let binary = "";
+  for (const byte of bytes) binary += String.fromCharCode(byte);
+  return btoa(binary).replace(/\\+/g, "-").replace(/\\//g, "_").replace(/=+$/g, "");
+}
+
+async function signActivation(payload, secret) {
+  const data = base64url(new TextEncoder().encode(JSON.stringify(payload)));
+  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(secret),
+    { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const signature = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(data));
+  return data + "." + base64url(new Uint8Array(signature));
+}
+
+async function verifyActivation(token, secret) {
+  if (!token || !secret || typeof token !== "string" || token.length > 2048) return null;
+  const parts = token.split(".");
+  if (parts.length !== 2) return null;
+  try {
+    const decode = value => {
+      const base64 = value.replace(/-/g, "+").replace(/_/g, "/");
+      return Uint8Array.from(atob(base64 + "=".repeat((4 - base64.length % 4) % 4)), c => c.charCodeAt(0));
+    };
+    const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(secret),
+      { name: "HMAC", hash: "SHA-256" }, false, ["verify"]);
+    if (!await crypto.subtle.verify("HMAC", key, decode(parts[1]), new TextEncoder().encode(parts[0]))) return null;
+    const payload = JSON.parse(new TextDecoder().decode(decode(parts[0])));
+    if (!payload.id || !payload.device || !Number.isFinite(payload.exp) || payload.exp <= Math.floor(Date.now() / 1000)) return null;
+    return payload;
+  } catch {
+    return null;
+  }
+}
+
+async function activateLicense(request, env) {
+  if (!env.PRO_LICENSE_SECRET) return json(request, { error: "Activarea nu este configurată." }, 503);
+  const body = await request.json().catch(() => ({}));
+  const code = String(body.code || "").trim().toUpperCase();
+  const installationId = String(body.installationId || "");
+  if (!validProCode(code)) return json(request, { active: false, reason: "invalid_code" }, 400);
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(installationId)) {
+    return json(request, { active: false, reason: "invalid_installation" }, 400);
+  }
+  const codeHash = await sha256(code);
+  const deviceHash = await sha256(installationId);
+  const existing = await env.PRO_DB.prepare(
+    "SELECT id, status, device_hash, expires_at FROM pro_licenses WHERE code_hash = ?"
+  ).bind(codeHash).first();
+  if (!existing) return json(request, { active: false, reason: "license_not_found" }, 404);
+  if (existing.status === "revoked") return json(request, { active: false, reason: "revoked" }, 403);
+  if (existing.status === "expired" || (existing.expires_at && Date.parse(existing.expires_at) <= Date.now())) {
+    return json(request, { active: false, reason: "expired" }, 403);
+  }
+  if (existing.device_hash && existing.device_hash !== deviceHash) {
+    return json(request, { active: false, reason: "device_already_bound" }, 409);
+  }
+  await env.PRO_DB.prepare(
+    `UPDATE pro_licenses
+     SET status='active',
+         activated_at=COALESCE(activated_at, strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+         device_hash=COALESCE(device_hash, ?),
+         last_checked_at=strftime('%Y-%m-%dT%H:%M:%fZ','now')
+     WHERE id=? AND status IN ('issued','active')
+       AND (expires_at IS NULL OR expires_at > strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+       AND (device_hash IS NULL OR device_hash=?)`
+  ).bind(deviceHash, existing.id, deviceHash).run();
+  const confirmed = await env.PRO_DB.prepare(
+    "SELECT id, status, device_hash FROM pro_licenses WHERE id=?"
+  ).bind(existing.id).first();
+  if (!confirmed || confirmed.status !== "active" || confirmed.device_hash !== deviceHash) {
+    return json(request, { active: false, reason: "device_already_bound" }, 409);
+  }
+  if (!existing.device_hash) {
+    await env.PRO_DB.prepare(
+      "INSERT INTO pro_license_events (license_id,event_type,actor,details) VALUES (?,'activated','user','First device activation')"
+    ).bind(existing.id).run();
+  }
+  const token = await signActivation({
+    id: existing.id,
+    device: deviceHash,
+    exp: Math.floor(Date.now() / 1000) + 60 * 60 * 24 * 365
+  }, env.PRO_LICENSE_SECRET);
+  return json(request, { active: true, activationToken: token });
+}
+
+async function checkActivation(request, env) {
+  if (!env.PRO_LICENSE_SECRET) return json(request, { error: "Verificarea activării nu este configurată." }, 503);
+  const body = await request.json().catch(() => ({}));
+  const installationId = String(body.installationId || "");
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(installationId)) {
+    return json(request, { active: false, reason: "invalid_installation" }, 400);
+  }
+  const payload = await verifyActivation(body.activationToken, env.PRO_LICENSE_SECRET);
+  if (!payload) return json(request, { active: false, reason: "invalid_activation" }, 401);
+  const deviceHash = await sha256(installationId);
+  if (payload.device !== deviceHash) return json(request, { active: false, reason: "device_mismatch" }, 403);
+  const license = await env.PRO_DB.prepare(
+    "SELECT status, device_hash, expires_at FROM pro_licenses WHERE id=?"
+  ).bind(payload.id).first();
+  if (!license || license.status !== "active" || license.device_hash !== deviceHash) {
+    return json(request, { active: false, reason: license?.status === "revoked" ? "revoked" : "inactive" }, 403);
+  }
+  if (license.expires_at && Date.parse(license.expires_at) <= Date.now()) {
+    await env.PRO_DB.prepare("UPDATE pro_licenses SET status='expired' WHERE id=? AND status='active'").bind(payload.id).run();
+    await env.PRO_DB.prepare(
+      "INSERT INTO pro_license_events (license_id,event_type,actor,details) VALUES (?,'expired','system','Expiry detected during activation check')"
+    ).bind(payload.id).run();
+    return json(request, { active: false, reason: "expired" }, 403);
+  }
+  await env.PRO_DB.prepare(
+    "UPDATE pro_licenses SET last_checked_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=? AND status='active' AND device_hash=?"
+  ).bind(payload.id, deviceHash).run();
+  return json(request, { active: true });
+}
+
 export default {
   async fetch(request, env) {
     if (request.method === "OPTIONS") {
@@ -231,6 +355,12 @@ export default {
       }
       if (request.method === "GET" && url.pathname === "/check-pro") {
         return await checkPaidRef(request, env, url.searchParams.get("ref"));
+      }
+      if (request.method === "POST" && url.pathname === "/public/pro/activate") {
+        return await activateLicense(request, env);
+      }
+      if (request.method === "POST" && url.pathname === "/public/pro/check") {
+        return await checkActivation(request, env);
       }
       return json(request, { error: "Rută inexistentă." }, 404);
     } catch (error) {
