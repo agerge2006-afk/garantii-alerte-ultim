@@ -1,0 +1,44 @@
+name: Inspect Admin API Preview bindings
+
+on:
+  push:
+    branches:
+      - admin-api-source-recovery-preview
+    paths:
+      - .github/workflows/inspect-admin-api-preview-bindings.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Read Worker settings and D1 database metadata
+        env:
+          CF_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CF_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+          test -n "$CF_API_TOKEN"
+          test -n "$CF_ACCOUNT_ID"
+          base="https://api.cloudflare.com/client/v4/accounts/$CF_ACCOUNT_ID"
+          curl -sS --request GET --header "Authorization: Bearer $CF_API_TOKEN" \
+            "$base/workers/scripts/admin-api-preview-test/settings" \
+            --output worker-settings.json --write-out "%{http_code}" > worker-settings-status.txt
+          curl -sS --request GET --header "Authorization: Bearer $CF_API_TOKEN" \
+            "$base/d1/database" \
+            --output d1-databases.json --write-out "%{http_code}" > d1-databases-status.txt
+          echo "Read-only metadata requests completed. Review status codes in the artifact."
+
+      - name: Save read-only metadata artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: admin-api-preview-binding-metadata
+          path: |
+            worker-settings.json
+            worker-settings-status.txt
+            d1-databases.json
+            d1-databases-status.txt
+          retention-days: 7
