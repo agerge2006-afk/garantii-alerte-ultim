@@ -213,7 +213,7 @@ async function handleAdminRoute(request, env, url) {
     return json(request, { revoked: true, id });
   }
 
-  const resetDeviceMatch = /^\\/admin\\/pro\\/licenses\\/([0-9a-f-]{36})\\/reset-device$/i.exec(url.pathname);
+  const resetDeviceMatch = /^\/admin\/pro\/licenses\/([0-9a-f-]{36})\/reset-device$/i.exec(url.pathname);
   if (resetDeviceMatch && request.method === "POST") {
     const id = resetDeviceMatch[1];
     const existing = await db.prepare("SELECT id, status, device_hash FROM pro_licenses WHERE id=?").bind(id).first();
