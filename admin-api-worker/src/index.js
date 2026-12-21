@@ -1,7 +1,7 @@
 const SESSION_COOKIE = "__Host-admin_session";
 const SESSION_SECONDS = 8 * 60 * 60;
 const ALLOWED_ORIGINS = new Set([
-  "https://admin-ui-preview-clean-garantii-alerte.workers.dev"
+  "https://admin-ui-preview-clean-garantii-alerte.agerge2006.workers.dev"
 ]);
 const ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 const encoder = new TextEncoder();
