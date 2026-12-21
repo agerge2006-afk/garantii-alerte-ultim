@@ -161,7 +161,7 @@ async function handleAdminRoute(request, env, url) {
   if (url.pathname === "/admin/pro/licenses" && request.method === "GET") {
     await expireDueLicenses(db);
     const result = await db.prepare(
-      "SELECT id, code_hint, status, created_at, expires_at, activated_at, revoked_at, note FROM pro_licenses ORDER BY created_at DESC LIMIT 200"
+      "SELECT id, code_hint, status, created_at, expires_at, activated_at, revoked_at, note, CASE WHEN device_hash IS NULL THEN 0 ELSE 1 END AS device_bound FROM pro_licenses ORDER BY created_at DESC LIMIT 200"
     ).all();
     return json(request, { licenses: result.results || [] });
   }
@@ -211,6 +211,22 @@ async function handleAdminRoute(request, env, url) {
       db.prepare("INSERT INTO pro_license_events (license_id,event_type,actor,details) VALUES (?,'revoked','admin',NULL)").bind(id)
     ]);
     return json(request, { revoked: true, id });
+  }
+
+  const resetDeviceMatch = /^\\/admin\\/pro\\/licenses\\/([0-9a-f-]{36})\\/reset-device$/i.exec(url.pathname);
+  if (resetDeviceMatch && request.method === "POST") {
+    const id = resetDeviceMatch[1];
+    const existing = await db.prepare("SELECT id, status, device_hash FROM pro_licenses WHERE id=?").bind(id).first();
+    if (!existing) return json(request, { error: "Licența nu a fost găsită." }, 404);
+    if (existing.status === "revoked" || existing.status === "expired") {
+      return json(request, { error: "Licența revocată sau expirată nu poate fi resetată." }, 409);
+    }
+    if (!existing.device_hash) return json(request, { error: "Licența nu este asociată unui dispozitiv." }, 409);
+    await db.batch([
+      db.prepare("UPDATE pro_licenses SET device_hash=NULL, last_checked_at=NULL WHERE id=? AND device_hash IS NOT NULL AND status='active'").bind(id),
+      db.prepare("INSERT INTO pro_license_events (license_id,event_type,actor,details) VALUES (?,'checked','admin','Device binding reset; license can be activated on another phone')").bind(id)
+    ]);
+    return json(request, { reset: true, id, status: "active" });
   }
 
   if (url.pathname === "/admin/pro/events" && request.method === "GET") {
