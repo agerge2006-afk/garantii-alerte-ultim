@@ -5,7 +5,9 @@
   "compatibility_date": "2026-12-21",
   "workers_dev": true,
   "vars": {
-    "APP_ENV": "preview"
+    "APP_ENV": "preview",
+    "STRIPE_PAYMENT_LINK_ID": "plink_1UjgC9QYb4abgd9QZpcNwoiP",
+    "STRIPE_PAYMENT_LINK_URL": "https://buy.stripe.com/00w7sN861aUb8n4aDK0oM00"
   },
   "d1_databases": [
     {
