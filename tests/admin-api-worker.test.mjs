@@ -11,7 +11,7 @@ class FakeD1 {
       bind(...args) { this.args = args; return this; },
       async all() {
         if (this.sql.startsWith("SELECT id FROM pro_licenses")) return { results: [] };
-        if (this.sql.startsWith("SELECT id, code_hint")) return { results: [{ id: "123e4567-e89b-12d3-a456-426614174000", code_hint: "PRO-ABCD****", status: "issued" }] };
+        if (this.sql.startsWith("SELECT id, code_hint")) return { results: [{ id: "123e4567-e89b-12d3-a456-426614174000", code_hint: "PRO-ABCD****", status: "issued", device_bound: 1 }] };
         return { results: [] };
       },
       async first() {
@@ -67,6 +67,7 @@ test("license listing never returns plaintext codes or hashes", async () => {
   assert.equal(payload.licenses[0].code_hint, "PRO-ABCD****");
   assert.equal("code" in payload.licenses[0], false);
   assert.equal("code_hash" in payload.licenses[0], false);
+  assert.equal(payload.licenses[0].device_bound, 1);
 });
 
 test("license issuance returns a single valid code and persists through D1 batch", async () => {
