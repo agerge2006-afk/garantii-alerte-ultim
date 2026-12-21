@@ -1,0 +1,15 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "admin-api-preview-test",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-21",
+  "workers_dev": true,
+  "observability": { "enabled": true },
+  "d1_databases": [
+    {
+      "binding": "PRO_DB",
+      "database_name": "garantii-alerte-pro-preview",
+      "database_id": "76f20cd6-6cc5-439f-a88f-10aa41007cee"
+    }
+  ]
+}
