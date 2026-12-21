@@ -27,7 +27,18 @@ The existing Stripe Payment Link remains unchanged. This rebuilt Worker creates 
 
 ## Current implementation boundary
 
-The current source implements payment session creation and verified code issuance. It does **not** yet implement device activation/checking or administrator device reset. Those are the next source-only changes before any end-to-end testing.
+The current source implements payment session creation, Stripe verification, license issuance, one-device activation and server-side checks.
+
+### Public activation routes
+- `POST /public/pro/activate` — JSON `{ "code": "PRO-XXXX-XXXX", "installationId": "<UUIDv4>" }`. Hashes the code and installation ID, atomically binds an issued license to its first device, and returns a signed activation token.
+- `POST /public/pro/check` — JSON `{ "activationToken": "...", "installationId": "<UUIDv4>" }`. Validates the token, device binding, license status and expiry.
+
+The app must generate a random UUIDv4 once per installation and store it in private app storage. Do not use IMEI, serial number, advertising ID or other hardware identifiers. Store the returned activation token in private app storage. A server-side administrator reset clears the binding and invalidates the old token; the license can then be activated on another phone.
+
+This is an app-installation binding, not hardware attestation: a user who deliberately copies both the private installation ID and token could clone the installation. Resetting the binding invalidates previously issued tokens on the server.
+
+### Administrator device reset
+The separate Admin API candidate provides `POST /admin/pro/licenses/:id/reset-device` (administrator session required). It clears `device_hash` and `last_checked_at`, retains the paid license as active, and records the reset in the technical event journal. The Admin UI Preview candidate exposes a matching button for bound licenses.
 
 ## Migration
 
