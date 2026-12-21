@@ -15,6 +15,7 @@ class FakeD1 {
         return { results: [] };
       },
       async first() {
+        if (this.sql.startsWith("SELECT id, status, device_hash")) return { id: "123e4567-e89b-12d3-a456-426614174000", status: "active", device_hash: "device-hash-preview" };
         if (this.sql.startsWith("SELECT id, status")) return { id: "123e4567-e89b-12d3-a456-426614174000", status: "issued" };
         if (this.sql.startsWith("SELECT COUNT(*)")) return { total: 0 };
         return null;
@@ -89,4 +90,15 @@ test("license revocation writes through D1 batch", async () => {
   assert.equal(response.status, 200);
   assert.equal((await response.json()).revoked, true);
   assert.equal(env.PRO_DB.batches, 2);
+});
+
+test("administrator can reset a bound device without revoking the license", async () => {
+  const login = await worker.fetch(request("/admin/login", "POST", { password: env.ADMIN_PASSWORD }), env);
+  const cookie = login.headers.get("Set-Cookie").split(";")[0];
+  const response = await worker.fetch(request("/admin/pro/licenses/123e4567-e89b-12d3-a456-426614174000/reset-device", "POST", {}, cookie), env);
+  assert.equal(response.status, 200);
+  const payload = await response.json();
+  assert.equal(payload.reset, true);
+  assert.equal(payload.status, "active");
+  assert.equal(env.PRO_DB.batches, 3);
 });
