@@ -1,0 +1,43 @@
+name: Validate Admin API D1 Preview source
+
+on:
+  push:
+    branches:
+      - admin-api-d1-integration-preview
+    paths:
+      - admin-api-worker/**
+      - tests/admin-api-worker.test.mjs
+      - .github/workflows/validate-admin-api-d1-preview.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate-source-only:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: admin-api-d1-integration-preview
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Validate Worker syntax and target isolation
+        run: |
+          set -euo pipefail
+          node --check admin-api-worker/src/index.js
+          node --input-type=module -e '
+            import fs from "node:fs";
+            const c = JSON.parse(fs.readFileSync("admin-api-worker/wrangler.jsonc", "utf8"));
+            if (c.name !== "admin-api-preview-test") throw new Error("Wrong Worker target");
+            if (c.d1_databases?.[0]?.binding !== "PRO_DB") throw new Error("Missing PRO_DB binding");
+            if (c.d1_databases?.[0]?.database_name !== "garantii-alerte-pro-preview") throw new Error("Wrong D1 database");
+            if (c.main !== "src/index.js") throw new Error("Wrong Worker entry point");
+            console.log("Preview target and D1 binding checks passed.");
+          '
+      - name: Run Worker route and D1 mock tests
+        run: node --test tests/admin-api-worker.test.mjs
+      - name: Confirm workflow cannot deploy
+        run: |
+          ! grep -R -E "wrangler.*deploy|cloudflare.*deploy" .github/workflows/validate-admin-api-d1-preview.yml
