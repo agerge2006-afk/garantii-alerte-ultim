@@ -1,0 +1,27 @@
+name: Validate Admin UI D1 Preview source
+
+on:
+  push:
+    branches:
+      - admin-ui-d1-integration-preview
+    paths:
+      - index.html
+      - tests/admin-ui-d1-preview.test.mjs
+      - .github/workflows/validate-admin-ui-d1-preview.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate-admin-ui-source:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: admin-ui-d1-integration-preview
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Validate Admin UI Preview integration
+        run: node --test tests/admin-ui-d1-preview.test.mjs
