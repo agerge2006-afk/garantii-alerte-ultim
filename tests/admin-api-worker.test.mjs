@@ -11,11 +11,11 @@ class FakeD1 {
       bind(...args) { this.args = args; return this; },
       async all() {
         if (this.sql.startsWith("SELECT id FROM pro_licenses")) return { results: [] };
-        if (this.sql.startsWith("SELECT id, code_hint")) return { results: [{ id: "demo-id", code_hint: "PRO-ABCD****", status: "issued" }] };
+        if (this.sql.startsWith("SELECT id, code_hint")) return { results: [{ id: "123e4567-e89b-12d3-a456-426614174000", code_hint: "PRO-ABCD****", status: "issued" }] };
         return { results: [] };
       },
       async first() {
-        if (this.sql.startsWith("SELECT id, status")) return { id: "demo-id", status: "issued" };
+        if (this.sql.startsWith("SELECT id, status")) return { id: "123e4567-e89b-12d3-a456-426614174000", status: "issued" };
         if (this.sql.startsWith("SELECT COUNT(*)")) return { total: 0 };
         return null;
       },
@@ -85,7 +85,7 @@ test("license issuance returns a single valid code and persists through D1 batch
 test("license revocation writes through D1 batch", async () => {
   const login = await worker.fetch(request("/admin/login", "POST", { password: env.ADMIN_PASSWORD }), env);
   const cookie = login.headers.get("Set-Cookie").split(";")[0];
-  const response = await worker.fetch(request("/admin/pro/licenses/demo-id/revoke", "POST", {}, cookie), env);
+  const response = await worker.fetch(request("/admin/pro/licenses/123e4567-e89b-12d3-a456-426614174000/revoke", "POST", {}, cookie), env);
   assert.equal(response.status, 200);
   assert.equal((await response.json()).revoked, true);
   assert.equal(env.PRO_DB.batches, 2);
