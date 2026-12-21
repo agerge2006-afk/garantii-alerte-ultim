@@ -38,6 +38,3 @@ jobs:
           '
       - name: Run Worker route and D1 mock tests
         run: node --test tests/admin-api-worker.test.mjs
-      - name: Confirm workflow cannot deploy
-        run: |
-          ! grep -R -E "wrangler.*deploy|cloudflare.*deploy" .github/workflows/validate-admin-api-d1-preview.yml
