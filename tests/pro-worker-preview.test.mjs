@@ -27,10 +27,10 @@ test("rejects origins outside the explicit allowlist", async () => {
   assert.equal(response.status, 403);
 });
 
-test("checkout rejects malformed references before contacting Stripe", async () => {
-  const response = await worker.fetch(request("/create-checkout", {
+test("Payment Link creation rejects malformed references before accessing D1", async () => {
+  const response = await worker.fetch(request("/create-payment-link", {
     method: "POST",
-    body: { ref: "not-a-reference", returnUrl: "https://garantii-alerte-ultim.agerge2006.workers.dev/" }
+    body: { ref: "not-a-reference" }
   }), {});
   assert.equal(response.status, 400);
 });
