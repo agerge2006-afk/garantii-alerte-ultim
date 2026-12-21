@@ -1,0 +1,37 @@
+name: Validate PRO Worker Preview source
+
+on:
+  push:
+    branches:
+      - pro-worker-rebuild-preview
+    paths:
+      - "pro-worker/**"
+      - "tests/pro-worker-preview.test.mjs"
+      - ".github/workflows/validate-pro-worker-preview.yml"
+  pull_request:
+    branches:
+      - pro-worker-rebuild-preview
+    paths:
+      - "pro-worker/**"
+      - "tests/pro-worker-preview.test.mjs"
+      - ".github/workflows/validate-pro-worker-preview.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Check Worker syntax
+        run: node --check pro-worker/src/index.js
+      - name: Run Worker tests
+        run: node --test tests/pro-worker-preview.test.mjs
+      - name: Ensure configuration targets Preview only
+        run: |
+          node -e "const fs=require('fs'); const s=fs.readFileSync('pro-worker/wrangler.jsonc','utf8'); if (!s.includes('garantii-pro-worker-preview') || !s.includes('garantii-alerte-pro-preview') || s.includes('garantii-pro-worker\"')) process.exit(1)"
+          ! grep -R "wrangler deploy" .github/workflows/validate-pro-worker-preview.yml
