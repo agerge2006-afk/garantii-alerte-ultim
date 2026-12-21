@@ -34,4 +34,3 @@ jobs:
       - name: Ensure configuration targets Preview only
         run: |
           node -e "const fs=require('fs'); const s=fs.readFileSync('pro-worker/wrangler.jsonc','utf8'); if (!s.includes('garantii-pro-worker-preview') || !s.includes('garantii-alerte-pro-preview') || s.includes('garantii-pro-worker\"')) process.exit(1)"
-          ! grep -R "wrangler deploy" .github/workflows/validate-pro-worker-preview.yml
