@@ -1,0 +1,85 @@
+name: Deploy Admin UI Preview — D1 integration
+
+on:
+  push:
+    branches:
+      - admin-ui-d1-integration-preview
+    paths:
+      - ADMIN-UI-PREVIEW-DEPLOY-REQUEST.txt
+      - .github/workflows/deploy-admin-ui-preview.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: admin-ui-d1-preview-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy-admin-ui-preview:
+    if: github.ref == 'refs/heads/admin-ui-d1-integration-preview'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      EXPECTED_WORKER: admin-ui-preview-clean-garantii-alerte
+      PREVIEW_URL: https://admin-ui-preview-clean-garantii-alerte.agerge2006.workers.dev
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: admin-ui-d1-integration-preview
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      - name: Guard — exact Admin UI Preview target
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF" = "refs/heads/admin-ui-d1-integration-preview"
+          test "$(cat ADMIN-UI-PREVIEW-DEPLOY-REQUEST.txt)" = "DEPLOY_ADMIN_UI_PREVIEW"
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          c=json.loads(Path("wrangler.preview.jsonc").read_text())
+          assert c["name"] == "admin-ui-preview-clean-garantii-alerte"
+          assert c["assets"]["directory"] == "./dist"
+          assert c.get("name") not in {"garantii-alerte-ultim","automation-test-garantii-alerte-ultim"}
+          h=Path("index.html").read_text()
+          assert "https://admin-api-preview-test.agerge2006.workers.dev" in h
+          assert 'id="pro-license-admin"' in h
+          assert 'id="pro-issue-form"' in h
+          assert 'id="pro-event-list"' in h
+          assert "Preview izolat: interfața Admin este afișată fără conectare la API." not in h
+          print("Admin UI Preview target and D1 integration markers verified.")
+          PY
+
+      - name: Install dependencies and build isolated site
+        run: |
+          set -euo pipefail
+          npm install --no-audit --no-fund
+          npm run build
+          test -s dist/index.html
+          test -s dist/sitemap.xml
+          cmp -s index.html dist/index.html
+          cmp -s sitemap.xml dist/sitemap.xml
+
+      - name: Deploy only Admin UI Preview Worker
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+          test -n "$CLOUDFLARE_API_TOKEN"
+          test -n "$CLOUDFLARE_ACCOUNT_ID"
+          npx --yes wrangler@4.176.0 deploy --config wrangler.preview.jsonc --message "Admin UI D1 Preview — $GITHUB_SHA"
+
+      - name: Verify deployed Admin UI Preview
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --retry 6 --retry-delay 4 "$PREVIEW_URL/" -o "$RUNNER_TEMP/admin-preview.html"
+          grep -Fq "admin-api-preview-test.agerge2006.workers.dev" "$RUNNER_TEMP/admin-preview.html"
+          grep -Fq 'id="pro-license-admin"' "$RUNNER_TEMP/admin-preview.html"
+          grep -Fq 'id="pro-issue-form"' "$RUNNER_TEMP/admin-preview.html"
+          grep -Fq 'id="pro-event-list"' "$RUNNER_TEMP/admin-preview.html"
+          echo "Admin UI Preview deployment and integration markers verified."
