@@ -188,15 +188,23 @@ async function checkPaidRef(request, env, ref) {
   await env.PRO_DB.batch([
     env.PRO_DB.prepare(
       `INSERT INTO pro_licenses (id, code_hash, code_hint, status, note)
-       VALUES (?, ?, ?, 'issued', 'Emis automat după confirmarea plății Stripe')`
-    ).bind(id, codeHash, hint),
+       SELECT ?, ?, ?, 'issued', 'Emis automat după confirmarea plății Stripe'
+       WHERE EXISTS (
+         SELECT 1 FROM pro_payment_orders WHERE ref = ? AND license_id IS NULL
+       )`
+    ).bind(id, codeHash, hint, ref),
+    env.PRO_DB.prepare(
+      `UPDATE pro_payment_orders
+       SET license_id = ?, encrypted_code = ?, paid_at = strftime('%Y-%m-%dT%H:%M:%fZ','now')
+       WHERE ref = ? AND license_id IS NULL`
+    ).bind(id, encryptedCode, ref),
     env.PRO_DB.prepare(
       `INSERT INTO pro_license_events (license_id, event_type, actor, details)
-       VALUES (?, 'issued', 'stripe', 'Plată Stripe confirmată; 19,99 RON')`
-    ).bind(id),
-    env.PRO_DB.prepare(
-      `UPDATE pro_payment_orders SET license_id = ?, encrypted_code = ? WHERE ref = ? AND license_id IS NULL`
-    ).bind(id, encryptedCode, ref)
+       SELECT ?, 'issued', 'stripe', 'Plată Stripe confirmată; 19,99 RON'
+       WHERE EXISTS (
+         SELECT 1 FROM pro_payment_orders WHERE ref = ? AND license_id = ?
+       )`
+    ).bind(id, ref, id)
   ]);
 
   const saved = await env.PRO_DB.prepare(
