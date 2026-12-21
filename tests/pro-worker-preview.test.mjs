@@ -49,3 +49,33 @@ test("OPTIONS preflight is handled without touching services", async () => {
   const response = await worker.fetch(request("/create-checkout", { method: "OPTIONS" }), {});
   assert.equal(response.status, 204);
 });
+
+test("activation rejects malformed PRO code before accessing D1", async () => {
+  const response = await worker.fetch(request("/public/pro/activate", {
+    method: "POST",
+    body: { code: "PRO-NOT-VALID", installationId: "123e4567-e89b-42d3-a456-426614174000" }
+  }), { PRO_LICENSE_SECRET: "test-secret" });
+  assert.equal(response.status, 400);
+  assert.equal((await response.json()).reason, "invalid_code");
+});
+
+test("activation check rejects an invalid signed token", async () => {
+  const response = await worker.fetch(request("/public/pro/check", {
+    method: "POST",
+    body: {
+      activationToken: "not-a-valid-token",
+      installationId: "123e4567-e89b-42d3-a456-426614174000"
+    }
+  }), { PRO_LICENSE_SECRET: "test-secret" });
+  assert.equal(response.status, 401);
+  assert.equal((await response.json()).reason, "invalid_activation");
+});
+
+test("activation check rejects a malformed installation identifier", async () => {
+  const response = await worker.fetch(request("/public/pro/check", {
+    method: "POST",
+    body: { activationToken: "anything", installationId: "imei-123" }
+  }), { PRO_LICENSE_SECRET: "test-secret" });
+  assert.equal(response.status, 400);
+  assert.equal((await response.json()).reason, "invalid_installation");
+});
