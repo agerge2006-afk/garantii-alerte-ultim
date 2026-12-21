@@ -140,7 +140,7 @@ test("a paid PRO license binds to one installation and rejects another", async (
   const activated = await worker.fetch(request("/public/pro/activate", {
     method: "POST", body: { code, installationId: firstDevice }
   }), env);
-  assert.equal(activated.status, 200);
+  assert.equal(activated.status, 200, JSON.stringify(await activated.clone().json()));
   const activation = await activated.json();
   assert.equal(activation.active, true);
   assert.ok(activation.activationToken);
