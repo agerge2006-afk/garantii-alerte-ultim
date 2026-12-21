@@ -9,21 +9,28 @@ This folder is a source-only reconstruction. It does not deploy automatically an
 - Database: `garantii-alerte-pro-preview`
 - D1 ID: `76f20cd6-6cc5-439f-a88f-10aa41007cee`
 
-## Secrets required before any Preview deployment
+## Secrets and variables required before any Preview deployment
 
-- `STRIPE_SECRET_KEY`: Stripe secret API key, stored only as a Cloudflare Worker secret.
-- `PRO_LICENSE_SECRET`: a new high-entropy secret used to encrypt the recoverable code returned to the app after Stripe confirms payment.
+Cloudflare Worker secrets:
+- `STRIPE_WEBHOOK_SECRET`: webhook signing secret for the Preview endpoint.
+- `PRO_LICENSE_SECRET`: high-entropy secret used to encrypt the recoverable PRO code and sign activation tokens.
 
-Never commit either secret to GitHub or expose it to the browser.
+Cloudflare Worker variables (not secrets):
+- `STRIPE_PAYMENT_LINK_ID`: exact Stripe Payment Link ID (`plink_...`) belonging to the existing 19.99 RON link.
+- `STRIPE_PAYMENT_LINK_URL`: exact existing `https://buy.stripe.com/...` URL.
+
+The old Checkout Session creation flow and `STRIPE_SECRET_KEY` are not used in this Payment Link + webhook design. Never commit signing secrets to GitHub or expose them to the browser.
 
 ## Payment flow
 
-1. The app calls `POST /create-checkout` with its random payment reference and a validated return URL.
-2. The Worker creates a Stripe Checkout Session for exactly 19.99 RON, stores the Stripe session ID in D1, and returns Stripe's hosted Checkout URL.
-3. After returning to the app, `GET /check-pro?ref=...` retrieves that exact Stripe Session from Stripe's API. It does not trust a client-supplied paid flag.
-4. Only a completed, paid session with the expected amount, currency, reference and metadata can issue a PRO code into D1.
+1. The app calls `POST /create-payment-link` with its local payment reference.
+2. The Worker creates a pending order in D1 before returning the existing Payment Link with `client_reference_id=<ref>` appended. The Payment Link itself is unchanged.
+3. Stripe sends `checkout.session.completed` or `checkout.session.async_payment_succeeded` to `POST /stripe/webhook`.
+4. The Worker verifies the Stripe signature over the raw request body (300-second timestamp tolerance), then checks the exact Payment Link ID, 19.99 RON amount, currency, one-time payment mode, paid status and existing D1 reference.
+5. A D1 transaction records the event and issues at most one PRO license. Repeated webhook deliveries are idempotent.
+6. The app polls `GET /check-pro?ref=...`; it receives the encrypted-at-rest PRO code only after webhook fulfillment.
 
-The existing Stripe Payment Link remains unchanged. This rebuilt Worker creates a Checkout Session directly through Stripe's API so the app has a server-side reference to the exact payment. The existing static Payment Link is not treated as proof of payment by this Worker.
+The success redirect is not treated as proof of payment. An unknown reference, unpaid session, wrong Payment Link, wrong amount or invalid signature cannot issue a license.
 
 ## Current implementation boundary
 
