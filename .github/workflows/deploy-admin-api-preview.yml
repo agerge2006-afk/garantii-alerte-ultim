@@ -1,0 +1,132 @@
+name: Deploy Admin API Preview — D1 integration
+
+on:
+  push:
+    branches:
+      - admin-api-d1-integration-preview
+    paths:
+      - ADMIN-API-PREVIEW-DEPLOY-REQUEST.txt
+      - .github/workflows/deploy-admin-api-preview.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: admin-api-preview-d1-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy-admin-api-preview:
+    if: github.ref == 'refs/heads/admin-api-d1-integration-preview'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: admin-api-worker
+    env:
+      EXPECTED_WORKER: admin-api-preview-test
+      EXPECTED_DB: garantii-alerte-pro-preview
+      EXPECTED_DB_ID: 76f20cd6-6cc5-439f-a88f-10aa41007cee
+      PREVIEW_URL: https://admin-api-preview-test.agerge2006.workers.dev
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: admin-api-d1-integration-preview
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      - name: Guard — exact Preview target and D1 binding
+        working-directory: .
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF" = "refs/heads/admin-api-d1-integration-preview"
+          test "$(cat ADMIN-API-PREVIEW-DEPLOY-REQUEST.txt)" = "DEPLOY_ADMIN_API_PREVIEW"
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          c = json.loads(Path("admin-api-worker/wrangler.jsonc").read_text())
+          assert c["name"] == "admin-api-preview-test"
+          assert c["main"] == "src/index.js"
+          d = c["d1_databases"][0]
+          assert d["binding"] == "PRO_DB"
+          assert d["database_name"] == "garantii-alerte-pro-preview"
+          assert d["database_id"] == "76f20cd6-6cc5-439f-a88f-10aa41007cee"
+          assert c["name"] not in {"garantii-admin-api", "garantii-alerte-ultim", "automation-test-garantii-alerte-ultim"}
+          print("Exact Preview Worker and D1 target verified.")
+          PY
+          test -s admin-api-worker/src/index.js
+
+      - name: Check existing Cloudflare secrets and D1 binding (metadata only)
+        working-directory: .
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+          test -n "$CLOUDFLARE_API_TOKEN"
+          test -n "$CLOUDFLARE_ACCOUNT_ID"
+          curl --fail --silent --show-error \
+            -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
+            "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/scripts/admin-api-preview-test/settings" \
+            -o "$RUNNER_TEMP/worker-settings.json"
+          python - <<'PY'
+          import json, os
+          d = json.load(open(os.environ["RUNNER_TEMP"] + "/worker-settings.json"))
+          assert d.get("success"), "Could not read Worker settings"
+          bindings = d["result"].get("bindings", [])
+          names = {b.get("name") for b in bindings}
+          assert {"ADMIN_PASSWORD", "ADMIN_TOKEN", "PRO_DB"}.issubset(names), "Required secrets or D1 binding are missing"
+          db = next(b for b in bindings if b.get("name") == "PRO_DB")
+          assert db.get("type") == "d1"
+          assert db.get("database_id") == "76f20cd6-6cc5-439f-a88f-10aa41007cee"
+          print("Required secret names and exact D1 binding verified; secret values were not accessed.")
+          PY
+
+      - name: Check Worker syntax
+        run: node --check src/index.js
+
+      - name: Deploy only Admin API Preview Worker
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: npx --yes wrangler@4.176.0 deploy --config wrangler.jsonc --message "Admin API D1 Preview — $GITHUB_SHA"
+
+      - name: Verify Preview HTTP endpoints and D1 binding
+        working-directory: .
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --retry 6 --retry-delay 4 "$PREVIEW_URL/" -o "$RUNNER_TEMP/root.json"
+          python - <<'PY'
+          import json, os
+          d=json.load(open(os.environ["RUNNER_TEMP"] + "/root.json"))
+          assert d.get("service") == "Admin API Preview Test"
+          assert d.get("environment") == "preview-test"
+          print("Preview root endpoint verified.")
+          PY
+          code=$(curl --silent --show-error -o "$RUNNER_TEMP/status.json" -w "%{http_code}" "$PREVIEW_URL/admin/status")
+          test "$code" = "401"
+          python - <<'PY'
+          import json, os
+          d=json.load(open(os.environ["RUNNER_TEMP"] + "/status.json"))
+          assert d.get("authenticated") is False
+          print("Unauthenticated admin endpoint correctly rejects access.")
+          PY
+          curl --fail --silent --show-error \
+            -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
+            "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/scripts/admin-api-preview-test/settings" \
+            -o "$RUNNER_TEMP/worker-settings-after.json"
+          python - <<'PY'
+          import json, os
+          d=json.load(open(os.environ["RUNNER_TEMP"] + "/worker-settings-after.json"))
+          assert d.get("success")
+          b={x.get("name"):x for x in d["result"].get("bindings",[])}
+          assert all(x in b for x in ("ADMIN_PASSWORD","ADMIN_TOKEN","PRO_DB"))
+          assert b["PRO_DB"].get("database_id") == "76f20cd6-6cc5-439f-a88f-10aa41007cee"
+          print("Post-deploy Worker secrets and D1 binding remain configured.")
+          PY
