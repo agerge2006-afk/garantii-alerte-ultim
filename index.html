@@ -987,33 +987,21 @@
     }
 
     async function handleStripeClick(event) {
-      const fallbackUrl = (STRIPE_PAYMENT_LINK && STRIPE_PAYMENT_LINK !== "STRIPE_PAYMENT_LINK_PLACEHOLDER")
-        ? STRIPE_PAYMENT_LINK
-        : "";
-
+      event.preventDefault();
       if (!PRO_WORKER_URL) {
-        if (!fallbackUrl) {
-          event.preventDefault();
-          alert(tr().stripeMissing);
-        }
+        alert("Serviciul de plată PRO nu este disponibil momentan.");
         return;
       }
 
-      event.preventDefault();
       const ref = getOrCreateProRef();
-      const isFileProtocol = window.location.protocol === "file:";
-      const returnUrl = isFileProtocol
-        ? "https://garantii-alerte-ultim.agerge2006.workers.dev/"
-        : (window.location.origin + window.location.pathname);
-
       const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
-      const timer = controller ? setTimeout(() => controller.abort(), 3500) : null;
+      const timer = controller ? setTimeout(() => controller.abort(), 5000) : null;
 
       try {
-        const resp = await fetch(`${PRO_WORKER_URL}/create-checkout`, {
+        const resp = await fetch(`${PRO_WORKER_URL}/create-payment-link`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ ref, returnUrl }),
+          body: JSON.stringify({ ref }),
           signal: controller ? controller.signal : undefined
         });
         if (timer) clearTimeout(timer);
@@ -1022,14 +1010,14 @@
           openUrlInAppOrBridge(data.url, false);
           return;
         }
-      } catch {
+        if (data && data.paid) {
+          checkPaidRefAndActivate(ref);
+          return;
+        }
+        throw new Error(data.error || "Nu s-a putut iniția plata.");
+      } catch (error) {
         if (timer) clearTimeout(timer);
-      }
-
-      if (fallbackUrl) {
-        openUrlInAppOrBridge(fallbackUrl, true);
-      } else {
-        alert(tr().stripeMissing);
+        alert(error.message || "Nu s-a putut contacta serviciul de plată. Încearcă din nou.");
       }
     }
 
