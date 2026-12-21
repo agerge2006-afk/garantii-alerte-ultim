@@ -1,6 +1,11 @@
 name: Recover Admin API Preview Worker source
 
 on:
+  push:
+    branches:
+      - admin-api-source-recovery-preview
+    paths:
+      - .github/workflows/recover-admin-api-preview-source.yml
   workflow_dispatch:
 
 permissions:
