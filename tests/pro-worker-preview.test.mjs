@@ -159,3 +159,141 @@ test("a paid PRO license binds to one installation and rejects another", async (
   assert.equal(check.status, 200);
   assert.equal((await check.json()).active, true);
 });
+
+
+test("Stripe webhook rejects requests without a valid signature", async () => {
+  const response = await worker.fetch(new Request("https://preview.example/stripe/webhook", {
+    method: "POST",
+    headers: { "Stripe-Signature": "t=1,v1=deadbeef" },
+    body: "{}"
+  }), { STRIPE_WEBHOOK_SECRET: "test-webhook-secret" });
+  assert.equal(response.status, 400);
+});
+
+async function stripeSignedRequest(event, secret) {
+  const body = JSON.stringify(event);
+  const timestamp = Math.floor(Date.now() / 1000);
+  const key = await crypto.subtle.importKey(
+    "raw", new TextEncoder().encode(secret),
+    { name: "HMAC", hash: "SHA-256" }, false, ["sign"]
+  );
+  const signature = new Uint8Array(await crypto.subtle.sign(
+    "HMAC", key, new TextEncoder().encode(`${timestamp}.${body}`)
+  ));
+  const hex = [...signature].map(byte => byte.toString(16).padStart(2, "0")).join("");
+  return new Request("https://preview.example/stripe/webhook", {
+    method: "POST",
+    headers: { "Stripe-Signature": `t=${timestamp},v1=${hex}` },
+    body
+  });
+}
+
+class PaymentD1 {
+  constructor() {
+    this.order = null;
+    this.license = null;
+    this.events = new Map();
+  }
+  prepare(sql) {
+    const db = this;
+    return {
+      sql, args: [],
+      bind(...args) { this.args = args; return this; },
+      async first() {
+        if (sql.includes("FROM pro_payment_orders")) {
+          if (!db.order || db.order.ref !== this.args[0]) return null;
+          return { ...db.order };
+        }
+        return null;
+      },
+      async run() {
+        if (sql.includes("INSERT INTO pro_payment_orders")) {
+          const [ref] = this.args;
+          if (!db.order) db.order = { ref, stripe_session_id: null, license_id: null, encrypted_code: null };
+        }
+        return { success: true };
+      }
+    };
+  }
+  async batch(statements) {
+    for (const statement of statements) {
+      const { sql, args } = statement;
+      if (sql.includes("INSERT OR IGNORE INTO pro_stripe_events")) {
+        if (!this.events.has(args[0])) this.events.set(args[0], { processed_at: null });
+      } else if (sql.includes("INSERT INTO pro_licenses")) {
+        const [id, code_hash, code_hint, eventId, ref, sessionId] = args;
+        const event = this.events.get(eventId);
+        if (event && !event.processed_at && this.order?.ref === ref &&
+            !this.order.license_id &&
+            (!this.order.stripe_session_id || this.order.stripe_session_id === sessionId)) {
+          this.license = { id, code_hash, code_hint, status: "issued" };
+        }
+      } else if (sql.includes("UPDATE pro_payment_orders")) {
+        const [sessionId, licenseId, encryptedCode, ref, allowedSession, expectedLicense] = args;
+        if (this.order?.ref === ref && this.license?.id === expectedLicense &&
+            this.license.id === licenseId &&
+            (!this.order.stripe_session_id || this.order.stripe_session_id === allowedSession)) {
+          Object.assign(this.order, {
+            stripe_session_id: sessionId, license_id: licenseId,
+            encrypted_code: encryptedCode
+          });
+        }
+      } else if (sql.includes("UPDATE pro_stripe_events")) {
+        const event = this.events.get(args[0]);
+        if (event && !event.processed_at) event.processed_at = "done";
+      }
+    }
+    return [];
+  }
+}
+
+test("verified paid Payment Link webhook issues one code and ignores duplicate delivery", async () => {
+  const secret = "test-webhook-secret";
+  const ref = "ref_testorder_123456";
+  const db = new PaymentD1();
+  const env = {
+    PRO_DB: db,
+    PRO_LICENSE_SECRET: "test-license-secret-long-enough",
+    STRIPE_WEBHOOK_SECRET: secret,
+    STRIPE_PAYMENT_LINK_ID: "plink_test123",
+    STRIPE_PAYMENT_LINK_URL: "https://buy.stripe.com/testlink"
+  };
+
+  const prepared = await worker.fetch(request("/create-payment-link", {
+    method: "POST", body: { ref }
+  }), env);
+  assert.equal(prepared.status, 200);
+  assert.match((await prepared.json()).url, /client_reference_id=ref_testorder_123456/);
+
+  const event = {
+    id: "evt_test_paid_001",
+    type: "checkout.session.completed",
+    data: { object: {
+      id: "cs_test_paid_001",
+      object: "checkout.session",
+      mode: "payment",
+      status: "complete",
+      payment_status: "paid",
+      amount_total: 1999,
+      currency: "ron",
+      payment_link: "plink_test123",
+      client_reference_id: ref
+    } }
+  };
+
+  const first = await worker.fetch(await stripeSignedRequest(event, secret), env);
+  assert.equal(first.status, 200);
+  assert.equal((await first.json()).fulfilled, true);
+  assert.ok(db.order.license_id);
+  assert.ok(db.order.encrypted_code);
+
+  const duplicate = await worker.fetch(await stripeSignedRequest(event, secret), env);
+  assert.equal(duplicate.status, 200);
+  assert.equal((await duplicate.json()).duplicate, true);
+
+  const checked = await worker.fetch(request(`/check-pro?ref=${ref}`), env);
+  assert.equal(checked.status, 200);
+  const result = await checked.json();
+  assert.equal(result.active, true);
+  assert.match(result.code, /^PRO-[A-Z0-9]{4}-[A-Z0-9]{4}$/);
+});
