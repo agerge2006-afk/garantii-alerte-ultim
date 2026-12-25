@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ro">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101827">
+  <title>ALEX</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <div class="brand-mark" aria-hidden="true">A</div>
+      <div>
+        <h1>ALEX</h1>
+        <p>Asistentul tău personal</p>
+      </div>
+      <span class="status"><i></i> Local</span>
+    </header>
+
+    <section id="conversation" class="conversation" aria-live="polite" aria-label="Conversație">
+      <article class="message alex-message">
+        <span class="sender">ALEX</span>
+        <p>Bună! Sunt aici. Putem începe să construim conversația noastră.</p>
+      </article>
+    </section>
+
+    <form id="message-form" class="composer">
+      <label class="sr-only" for="message-input">Mesaj</label>
+      <textarea id="message-input" rows="1" maxlength="4000"
+        placeholder="Scrie un mesaj..." autocomplete="off"></textarea>
+      <button id="send-button" type="submit" aria-label="Trimite mesaj">➤</button>
+    </form>
+    <p class="footnote">Prototip inițial · Conectarea AI va fi adăugată separat</p>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>
