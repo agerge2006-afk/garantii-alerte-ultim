@@ -19,3 +19,8 @@ android {
         targetCompatibility JavaVersion.VERSION_17
     }
 }
+
+dependencies {
+    // 1.15.0 keeps the project's minSdk at API 23.
+    implementation 'androidx.webkit:webkit:1.15.0'
+}
